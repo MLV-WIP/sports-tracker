@@ -1,0 +1,85 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project Overview
+
+Sports Tracker is an iOS app that displays live sports scores and game information via Live Activities (lock screen) and Dynamic Island integration. The app tracks one team at a time for football and basketball games.
+
+## Core Features
+
+- **Live Activities**: Persistent game tracking on lock screen
+- **Dynamic Island**: Real-time score updates when unlocked
+- **Timezone-aware scheduling**: Games detected based on local timezone
+- **Auto-dismissal**: Activities end 5 minutes after game completion
+- **Team selection**: Choose from college football/basketball teams
+- **Real-time updates**: Score and time updates every 15 seconds during live games
+
+## Architecture
+
+### SwiftUI + MVVM Pattern
+- **Models**: `Game`, `Team`, `Sport`, `UserSettings`
+- **Views**: SwiftUI-based with team selection and main content views
+- **Services**: Separate ESPN API service and game management
+
+### Key Components
+
+**GameManager** (`Services/GameManager.swift`)
+- Centralized Live Activity management
+- Handles timezone-aware game scheduling
+- Manages periodic updates and auto-dismissal timers
+- Background task integration
+
+**ESPNService** (`Services/ESPNService.swift`)
+- ESPN API integration for live scores and team data
+- Handles football and basketball data separately
+- Fetches rankings and team information
+
+**Live Activities** (`LiveActivity/`)
+- `GameLiveActivityAttributes`: ActivityKit configuration
+- `LiveActivityWidget`: Dynamic Island and lock screen layouts
+- Support for compact, minimal, and expanded Dynamic Island states
+
+### Data Flow
+1. User selects team → `UserSettings` persists choice
+2. App fetches today's games → `ESPNService` queries API
+3. Game detected → `GameManager` starts Live Activity
+4. Periodic updates → Live Activity content refreshed every 15s
+5. Game ends → 5-minute countdown, then auto-dismiss
+
+## Common Commands
+
+**Build and Run**
+- `xcodebuild -scheme SportsTracker -destination 'platform=iOS Simulator,name=iPhone 15 Pro' build`
+- Open `SportsTracker.xcodeproj` in Xcode and run normally
+
+**Testing Live Activities**
+- Requires physical device (iOS 16.1+)
+- Live Activities don't work in Simulator
+- Use Xcode previews for UI testing
+
+## Development Requirements
+
+- **iOS 16.1+** (for Live Activities)
+- **ActivityKit framework** for Live Activities
+- **WidgetKit framework** for Dynamic Island
+- **Background App Refresh** permissions for updates
+
+## API Integration
+
+**ESPN API Endpoints Used:**
+- Scoreboard: `/apis/site/v2/sports/{sport}/scoreboard`
+- Teams: `/apis/site/v2/sports/{sport}/teams`  
+- Rankings: `/apis/site/v2/sports/{sport}/rankings`
+
+**Sports Supported:**
+- `football/college-football`
+- `basketball/mens-college-basketball`
+
+## Key Implementation Notes
+
+- All game date comparisons use local timezone via `Calendar.current`
+- Live Activities automatically handle system sleep/wake cycles
+- Background tasks registered for score updates when app not active
+- Team rankings fetched separately and merged with game data
+- 5-minute post-game dismissal implemented via Timer in GameManager
