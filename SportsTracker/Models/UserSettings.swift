@@ -2,6 +2,7 @@ import Foundation
 
 @MainActor
 class UserSettings: ObservableObject {
+    static let shared = UserSettings()
     @Published var selectedTeamId: String? {
         didSet {
             UserDefaults.standard.set(selectedTeamId, forKey: "selectedTeamId")
@@ -28,5 +29,12 @@ class UserSettings: ObservableObject {
     
     var hasSelectedTeam: Bool {
         selectedTeamId != nil && selectedSport != nil
+    }
+    
+    var selectedTeam: Team? {
+        guard let teamId = selectedTeamId,
+              let sport = selectedSport else { return nil }
+        
+        return TeamDatabase.shared.team(withId: teamId, sport: sport)
     }
 }

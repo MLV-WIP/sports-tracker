@@ -7,10 +7,11 @@ struct GameLiveActivity: Widget {
         ActivityConfiguration(for: GameLiveActivityAttributes.self) { context in
             // Lock screen/banner UI goes here
             GameLiveActivityView(
-                game: context.state.game,
+                attributes: context.attributes,
+                state: context.state,
                 isLockScreen: true
             )
-            .activityBackgroundTint(context.state.game.userTeam?.primaryUIColor ?? .blue)
+            .activityBackgroundTint(context.attributes.homeTeam.primaryUIColor)
             .activitySystemActionForegroundColor(.white)
             
         } dynamicIsland: { context in
@@ -18,113 +19,126 @@ struct GameLiveActivity: Widget {
                 // Expanded UI goes here
                 DynamicIslandExpandedRegion(.leading) {
                     TeamView(
-                        team: context.state.game.userTeam,
-                        score: context.state.game.userTeamScore,
-                        ranking: context.state.game.userTeam?.ranking
+                        team: context.attributes.homeTeam,
+                        score: context.state.homeScore,
+                        ranking: context.attributes.homeTeam.ranking
                     )
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     TeamView(
-                        team: context.state.game.opponentTeam,
-                        score: context.state.game.opponentScore,
-                        ranking: context.state.game.opponentTeam?.ranking
+                        team: context.attributes.awayTeam,
+                        score: context.state.awayScore,
+                        ranking: context.attributes.awayTeam.ranking
                     )
                 }
                 DynamicIslandExpandedRegion(.center) {
-                    GameStatusView(game: context.state.game)
+                    GameStatusView(
+                        attributes: context.attributes,
+                        state: context.state
+                    )
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    TimeRemainingView(game: context.state.game)
+                    TimeRemainingView(
+                        clock: context.state.clock,
+                        status: context.state.status
+                    )
                 }
             } compactLeading: {
                 TeamScoreView(
-                    abbreviation: context.state.game.userTeam?.abbreviation ?? "",
-                    score: context.state.game.userTeamScore,
-                    color: context.state.game.userTeam?.primaryUIColor ?? .blue
+                    abbreviation: context.attributes.homeTeam.abbreviation,
+                    score: context.state.homeScore,
+                    color: context.attributes.homeTeam.primaryUIColor
                 )
             } compactTrailing: {
                 TeamScoreView(
-                    abbreviation: context.state.game.opponentTeam?.abbreviation ?? "",
-                    score: context.state.game.opponentScore,
-                    color: context.state.game.opponentTeam?.primaryUIColor ?? .red
+                    abbreviation: context.attributes.awayTeam.abbreviation,
+                    score: context.state.awayScore,
+                    color: context.attributes.awayTeam.primaryUIColor
                 )
             } minimal: {
-                ScoreDifferenceView(game: context.state.game)
+                ScoreDifferenceView(
+                    homeScore: context.state.homeScore,
+                    awayScore: context.state.awayScore,
+                    homeTeam: context.attributes.homeTeam
+                )
             }
         }
     }
 }
 
 struct GameLiveActivityView: View {
-    let game: Game
+    let attributes: GameLiveActivityAttributes
+    let state: GameLiveActivityAttributes.ContentState
     let isLockScreen: Bool
     
     var body: some View {
         HStack {
-            // User's team
+            // Home team
             VStack(alignment: .center, spacing: 4) {
-                if let ranking = game.userTeam?.ranking {
+                if let ranking = attributes.homeTeam.ranking {
                     Text("#\(ranking)")
                         .font(.caption2)
                         .foregroundColor(.secondary)
                         .accessibilityLabel("Ranked number \(ranking)")
                 }
                 
-                Text(game.userTeam?.abbreviation ?? "")
+                Text(attributes.homeTeam.abbreviation)
                     .font(.headline)
                     .fontWeight(.bold)
-                    .accessibilityLabel(game.userTeam?.name ?? "Team")
+                    .accessibilityLabel(attributes.homeTeam.name)
                 
-                Text("\(game.userTeamScore)")
+                Text("\(state.homeScore)")
                     .font(.title)
                     .fontWeight(.heavy)
-                    .accessibilityLabel("\(game.userTeam?.name ?? "Team") score: \(game.userTeamScore)")
+                    .accessibilityLabel("\(attributes.homeTeam.name) score: \(state.homeScore)")
             }
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)
             
             // Game status and time
             VStack(spacing: 2) {
-                Text(game.status.displayName)
+                Text(state.status.displayName)
                     .font(.caption)
                     .foregroundColor(.secondary)
                 
-                if game.status == .scheduled {
-                    Text(game.formattedTimeUntilGame)
+                if state.status == .scheduled {
+                    Text(attributes.startTime.formatted(date: .omitted, time: .shortened))
                         .font(.caption2)
                         .fontWeight(.medium)
-                } else if let timeRemaining = game.timeRemaining {
-                    Text(timeRemaining)
+                } else if let clock = state.clock {
+                    Text(clock)
                         .font(.caption2)
                         .fontWeight(.medium)
                     
-                    Text("\(game.sport.periodName) \(game.currentPeriod)")
-                        .font(.caption2)
-                        .foregroundColor(.secondary)
+                    if let quarter = state.quarter {
+                        Text(quarter)
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                    }
                 }
             }
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)
             .accessibilityLabel(accessibilityGameStatus)
             
-            // Opponent team
+            // Away team
             VStack(alignment: .center, spacing: 4) {
-                if let ranking = game.opponentTeam?.ranking {
+                if let ranking = attributes.awayTeam.ranking {
                     Text("#\(ranking)")
                         .font(.caption2)
                         .foregroundColor(.secondary)
                         .accessibilityLabel("Ranked number \(ranking)")
                 }
                 
-                Text(game.opponentTeam?.abbreviation ?? "")
+                Text(attributes.awayTeam.abbreviation)
                     .font(.headline)
                     .fontWeight(.bold)
-                    .accessibilityLabel(game.opponentTeam?.name ?? "Team")
+                    .accessibilityLabel(attributes.awayTeam.name)
                 
-                Text("\(game.opponentScore)")
+                Text("\(state.awayScore)")
                     .font(.title)
                     .fontWeight(.heavy)
-                    .accessibilityLabel("\(game.opponentTeam?.name ?? "Team") score: \(game.opponentScore)")
+                    .accessibilityLabel("\(attributes.awayTeam.name) score: \(state.awayScore)")
             }
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)
@@ -135,23 +149,23 @@ struct GameLiveActivityView: View {
     }
     
     private var accessibilityGameStatus: String {
-        if game.status == .scheduled {
-            return "Game starts in \(game.formattedTimeUntilGame)"
-        } else if let timeRemaining = game.timeRemaining {
-            return "\(timeRemaining) remaining in \(game.sport.periodName.lowercased()) \(game.currentPeriod)"
+        if state.status == .scheduled {
+            return "Game starts at \(attributes.startTime.formatted(date: .omitted, time: .shortened))"
+        } else if let clock = state.clock, let quarter = state.quarter {
+            return "\(clock) remaining in \(quarter)"
         } else {
-            return game.status.displayName
+            return state.status.displayName
         }
     }
     
     private var accessibilityGameSummary: String {
-        let userTeamName = game.userTeam?.name ?? "Your team"
-        let opponentName = game.opponentTeam?.name ?? "Opponent"
+        let homeTeamName = attributes.homeTeam.name
+        let awayTeamName = attributes.awayTeam.name
         
-        if game.status == .scheduled {
-            return "\(userTeamName) versus \(opponentName). Game starts in \(game.formattedTimeUntilGame)."
+        if state.status == .scheduled {
+            return "\(homeTeamName) versus \(awayTeamName). Game starts at \(attributes.startTime.formatted(date: .omitted, time: .shortened))."
         } else {
-            return "\(userTeamName) \(game.userTeamScore), \(opponentName) \(game.opponentScore). \(accessibilityGameStatus)."
+            return "\(homeTeamName) \(state.homeScore), \(awayTeamName) \(state.awayScore). \(accessibilityGameStatus)."
         }
     }
 }
@@ -200,16 +214,17 @@ struct TeamScoreView: View {
 }
 
 struct GameStatusView: View {
-    let game: Game
+    let attributes: GameLiveActivityAttributes
+    let state: GameLiveActivityAttributes.ContentState
     
     var body: some View {
         VStack(spacing: 1) {
-            Text(game.status.displayName)
+            Text(state.status.displayName)
                 .font(.caption2)
                 .fontWeight(.medium)
             
-            if game.status == .inProgress {
-                Text("\(game.sport.periodName) \(game.currentPeriod)")
+            if state.status == .inProgress, let quarter = state.quarter {
+                Text(quarter)
                     .font(.caption2)
                     .foregroundColor(.secondary)
             }
@@ -218,15 +233,16 @@ struct GameStatusView: View {
 }
 
 struct TimeRemainingView: View {
-    let game: Game
+    let clock: String?
+    let status: Game.GameStatus
     
     var body: some View {
-        if game.status == .scheduled {
-            Text(game.formattedTimeUntilGame)
+        if status == .scheduled {
+            Text("Scheduled")
                 .font(.caption2)
                 .fontWeight(.medium)
-        } else if let timeRemaining = game.timeRemaining, game.status == .inProgress {
-            Text(timeRemaining)
+        } else if let clock = clock, status == .inProgress {
+            Text(clock)
                 .font(.caption)
                 .fontWeight(.semibold)
                 .foregroundColor(.primary)
@@ -235,21 +251,25 @@ struct TimeRemainingView: View {
 }
 
 struct ScoreDifferenceView: View {
-    let game: Game
+    let homeScore: Int
+    let awayScore: Int
+    let homeTeam: Team
     
     var body: some View {
-        let difference = game.userTeamScore - game.opponentScore
+        let difference = homeScore - awayScore
         let isWinning = difference > 0
         let isTied = difference == 0
         
-        if game.status == .scheduled {
-            Text("⏰")
-                .font(.caption)
-        } else {
-            Text(isTied ? "=" : (isWinning ? "+\(difference)" : "\(difference)"))
+        if isTied {
+            Text("=")
                 .font(.caption2)
                 .fontWeight(.bold)
-                .foregroundColor(isTied ? .secondary : (isWinning ? .green : .red))
+                .foregroundColor(.secondary)
+        } else {
+            Text(isWinning ? "+\(difference)" : "\(difference)")
+                .font(.caption2)
+                .fontWeight(.bold)
+                .foregroundColor(isWinning ? .green : .red)
         }
     }
 }
@@ -257,5 +277,5 @@ struct ScoreDifferenceView: View {
 #Preview("Live Activity", as: .content, using: GameLiveActivityAttributes.preview) {
     GameLiveActivity()
 } contentStates: {
-    GameLiveActivityAttributes.previewContentState
+    GameLiveActivityAttributes.ContentState.preview
 }

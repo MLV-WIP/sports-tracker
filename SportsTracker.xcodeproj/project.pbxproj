@@ -5,116 +5,208 @@
 	};
 	objectVersion = 56;
 	objects = {
-		
+
 /* Begin PBXBuildFile section */
-		A1234567890ABCDEF /* SportsTrackerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1234567890ABCDE /* SportsTrackerApp.swift */; };
-		A1234567890ABCDE1 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1234567890ABCDE0 /* ContentView.swift */; };
-		A1234567890ABCDE2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1234567890ABCDE3 /* Assets.xcassets */; };
-		A1234567890ABCDE4 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1234567890ABCDE5 /* Preview Assets.xcassets */; };
-		B1234567890ABCDEF /* LiveActivityWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1234567890ABCDE /* LiveActivityWidget.swift */; };
-		B1234567890ABCDE1 /* LiveActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1234567890ABCDE0 /* LiveActivityAttributes.swift */; };
-		B1234567890ABCDE2 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B1234567890ABCDE3 /* WidgetKit.framework */; };
-		B1234567890ABCDE4 /* ActivityKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B1234567890ABCDE5 /* ActivityKit.framework */; };
+		01010101010101010101010A /* SportsTrackerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01010101010101010101010B /* SportsTrackerApp.swift */; };
+		01010101010101010101010C /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01010101010101010101010D /* ContentView.swift */; };
+		01010101010101010101010E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 01010101010101010101010F /* Assets.xcassets */; };
+		01010101010101010101011A /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 01010101010101010101011B /* Preview Assets.xcassets */; };
+		01010101010101010101011C /* Game.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01010101010101010101011D /* Game.swift */; };
+		01010101010101010101011E /* Team.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01010101010101010101011F /* Team.swift */; };
+		01010101010101010101012A /* Sport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01010101010101010101012B /* Sport.swift */; };
+		01010101010101010101012C /* UserSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01010101010101010101012D /* UserSettings.swift */; };
+		01010101010101010101012E /* TeamSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01010101010101010101012F /* TeamSelectionView.swift */; };
+		01010101010101010101013A /* GameStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01010101010101010101013B /* GameStatusView.swift */; };
+		01010101010101010101013C /* GameManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01010101010101010101013D /* GameManager.swift */; };
+		01010101010101010101013E /* ESPNService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01010101010101010101013F /* ESPNService.swift */; };
+		01010101010101010101013G /* Logger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01010101010101010101013H /* Logger.swift */; };
+		01010101010101010101014A /* TeamDatabase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01010101010101010101014B /* TeamDatabase.swift */; };
+		01010101010101010101014C /* GameLiveActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01010101010101010101014D /* GameLiveActivityAttributes.swift */; };
+		01010101010101010101014E /* LiveActivityWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01010101010101010101014F /* LiveActivityWidget.swift */; };
+		01010101010101010101015A /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 01010101010101010101015B /* WidgetKit.framework */; };
+		01010101010101010101015C /* ActivityKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 01010101010101010101015D /* ActivityKit.framework */; };
+		01010101010101010101016A /* SportsTrackerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01010101010101010101016B /* SportsTrackerTests.swift */; };
+		01010101010101010101016C /* GameManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01010101010101010101016D /* GameManagerTests.swift */; };
+		01010101010101010101016E /* ESPNServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01010101010101010101016F /* ESPNServiceTests.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		01010101010101010101017A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 01010101010101010101007A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 01010101010101010101007B;
+			remoteInfo = SportsTracker;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
-		A1234567890ABCDD /* SportsTracker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SportsTracker.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		A1234567890ABCDE /* SportsTrackerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SportsTrackerApp.swift; sourceTree = "<group>"; };
-		A1234567890ABCDE0 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
-		A1234567890ABCDE3 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		A1234567890ABCDE5 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
-		B1234567890ABCDE /* LiveActivityWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityWidget.swift; sourceTree = "<group>"; };
-		B1234567890ABCDE0 /* LiveActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityAttributes.swift; sourceTree = "<group>"; };
-		B1234567890ABCDE3 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
-		B1234567890ABCDE5 /* ActivityKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ActivityKit.framework; path = System/Library/Frameworks/ActivityKit.framework; sourceTree = SDKROOT; };
+		01010101010101010101007C /* SportsTracker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SportsTracker.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		01010101010101010101007D /* SportsTrackerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SportsTrackerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		01010101010101010101010B /* SportsTrackerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SportsTrackerApp.swift; sourceTree = "<group>"; };
+		01010101010101010101010D /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		01010101010101010101010F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		01010101010101010101011B /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
+		01010101010101010101011D /* Game.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Game.swift; sourceTree = "<group>"; };
+		01010101010101010101011F /* Team.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Team.swift; sourceTree = "<group>"; };
+		01010101010101010101012B /* Sport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sport.swift; sourceTree = "<group>"; };
+		01010101010101010101012D /* UserSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserSettings.swift; sourceTree = "<group>"; };
+		01010101010101010101012F /* TeamSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamSelectionView.swift; sourceTree = "<group>"; };
+		01010101010101010101013B /* GameStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameStatusView.swift; sourceTree = "<group>"; };
+		01010101010101010101013D /* GameManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameManager.swift; sourceTree = "<group>"; };
+		01010101010101010101013F /* ESPNService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ESPNService.swift; sourceTree = "<group>"; };
+		01010101010101010101013H /* Logger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Logger.swift; sourceTree = "<group>"; };
+		01010101010101010101014B /* TeamDatabase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamDatabase.swift; sourceTree = "<group>"; };
+		01010101010101010101014D /* GameLiveActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameLiveActivityAttributes.swift; sourceTree = "<group>"; };
+		01010101010101010101014F /* LiveActivityWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityWidget.swift; sourceTree = "<group>"; };
+		01010101010101010101015B /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		01010101010101010101015D /* ActivityKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ActivityKit.framework; path = System/Library/Frameworks/ActivityKit.framework; sourceTree = SDKROOT; };
+		01010101010101010101016B /* SportsTrackerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SportsTrackerTests.swift; sourceTree = "<group>"; };
+		01010101010101010101016D /* GameManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameManagerTests.swift; sourceTree = "<group>"; };
+		01010101010101010101016F /* ESPNServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ESPNServiceTests.swift; sourceTree = "<group>"; };
+		0101010101010101010101AA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		A1234567890ABCDA /* Frameworks */ = {
+		01010101010101010101007E /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B1234567890ABCDE2 /* WidgetKit.framework in Frameworks */,
-				B1234567890ABCDE4 /* ActivityKit.framework in Frameworks */,
+				01010101010101010101015A /* WidgetKit.framework in Frameworks */,
+				01010101010101010101015C /* ActivityKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		01010101010101010101007F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		A1234567890ABCD9 = {
+		01010101010101010101008A = {
 			isa = PBXGroup;
 			children = (
-				A1234567890ABCDC /* SportsTracker */,
-				C1234567890ABCDE /* Frameworks */,
-				A1234567890ABCDB /* Products */,
+				01010101010101010101008B /* SportsTracker */,
+				01010101010101010101008C /* SportsTrackerTests */,
+				01010101010101010101008D /* Products */,
+				01010101010101010101008E /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
-		A1234567890ABCDB /* Products */ = {
+		01010101010101010101008B /* SportsTracker */ = {
 			isa = PBXGroup;
 			children = (
-				A1234567890ABCDD /* SportsTracker.app */,
-			);
-			name = Products;
-			sourceTree = "<group>";
-		};
-		A1234567890ABCDC /* SportsTracker */ = {
-			isa = PBXGroup;
-			children = (
-				A1234567890ABCDE /* SportsTrackerApp.swift */,
-				A1234567890ABCDE0 /* ContentView.swift */,
-				D1234567890ABCDE /* Models */,
-				E1234567890ABCDE /* LiveActivity */,
-				A1234567890ABCDE3 /* Assets.xcassets */,
-				A1234567890ABCDE6 /* Preview Content */,
+				01010101010101010101010B /* SportsTrackerApp.swift */,
+				01010101010101010101010D /* ContentView.swift */,
+				01010101010101010101008F /* Models */,
+				01010101010101010101009A /* Views */,
+				01010101010101010101009B /* Services */,
+				01010101010101010101009C /* Data */,
+				01010101010101010101009D /* LiveActivity */,
+				01010101010101010101010F /* Assets.xcassets */,
+				0101010101010101010101AA /* Info.plist */,
+				01010101010101010101009E /* Preview Content */,
 			);
 			path = SportsTracker;
 			sourceTree = "<group>";
 		};
-		A1234567890ABCDE6 /* Preview Content */ = {
+		01010101010101010101008C /* SportsTrackerTests */ = {
 			isa = PBXGroup;
 			children = (
-				A1234567890ABCDE5 /* Preview Assets.xcassets */,
+				01010101010101010101016B /* SportsTrackerTests.swift */,
+				01010101010101010101016D /* GameManagerTests.swift */,
+				01010101010101010101016F /* ESPNServiceTests.swift */,
 			);
-			path = "Preview Content";
+			path = SportsTrackerTests;
 			sourceTree = "<group>";
 		};
-		C1234567890ABCDE /* Frameworks */ = {
+		01010101010101010101008D /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				B1234567890ABCDE3 /* WidgetKit.framework */,
-				B1234567890ABCDE5 /* ActivityKit.framework */,
+				01010101010101010101007C /* SportsTracker.app */,
+				01010101010101010101007D /* SportsTrackerTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		01010101010101010101008E /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				01010101010101010101015B /* WidgetKit.framework */,
+				01010101010101010101015D /* ActivityKit.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
-		D1234567890ABCDE /* Models */ = {
+		01010101010101010101008F /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				01010101010101010101011D /* Game.swift */,
+				01010101010101010101011F /* Team.swift */,
+				01010101010101010101012B /* Sport.swift */,
+				01010101010101010101012D /* UserSettings.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
 		};
-		E1234567890ABCDE /* LiveActivity */ = {
+		01010101010101010101009A /* Views */ = {
 			isa = PBXGroup;
 			children = (
-				B1234567890ABCDE0 /* LiveActivityAttributes.swift */,
-				B1234567890ABCDE /* LiveActivityWidget.swift */,
+				01010101010101010101012F /* TeamSelectionView.swift */,
+				01010101010101010101013B /* GameStatusView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		01010101010101010101009B /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				01010101010101010101013D /* GameManager.swift */,
+				01010101010101010101013F /* ESPNService.swift */,
+				01010101010101010101013H /* Logger.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		01010101010101010101009C /* Data */ = {
+			isa = PBXGroup;
+			children = (
+				01010101010101010101014B /* TeamDatabase.swift */,
+			);
+			path = Data;
+			sourceTree = "<group>";
+		};
+		01010101010101010101009D /* LiveActivity */ = {
+			isa = PBXGroup;
+			children = (
+				01010101010101010101014D /* GameLiveActivityAttributes.swift */,
+				01010101010101010101014F /* LiveActivityWidget.swift */,
 			);
 			path = LiveActivity;
+			sourceTree = "<group>";
+		};
+		01010101010101010101009E /* Preview Content */ = {
+			isa = PBXGroup;
+			children = (
+				01010101010101010101011B /* Preview Assets.xcassets */,
+			);
+			path = "Preview Content";
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		A1234567890ABCDC /* SportsTracker */ = {
+		01010101010101010101007B /* SportsTracker */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = A1234567890ABCDE7 /* Build configuration list for PBXNativeTarget "SportsTracker" */;
+			buildConfigurationList = 0101010101010101010100A1 /* Build configuration list for PBXNativeTarget "SportsTracker" */;
 			buildPhases = (
-				A1234567890ABCD9 /* Sources */,
-				A1234567890ABCDA /* Frameworks */,
-				A1234567890ABCDB /* Resources */,
+				0101010101010101010100A2 /* Sources */,
+				01010101010101010101007E /* Frameworks */,
+				0101010101010101010100A3 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -122,25 +214,47 @@
 			);
 			name = SportsTracker;
 			productName = SportsTracker;
-			productReference = A1234567890ABCDD /* SportsTracker.app */;
+			productReference = 01010101010101010101007C /* SportsTracker.app */;
 			productType = "com.apple.product-type.application";
+		};
+		0101010101010101010100A4 /* SportsTrackerTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0101010101010101010100A5 /* Build configuration list for PBXNativeTarget "SportsTrackerTests" */;
+			buildPhases = (
+				0101010101010101010100A6 /* Sources */,
+				01010101010101010101007F /* Frameworks */,
+				0101010101010101010100A7 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				0101010101010101010100A8 /* PBXTargetDependency */,
+			);
+			name = SportsTrackerTests;
+			productName = SportsTrackerTests;
+			productReference = 01010101010101010101007D /* SportsTrackerTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		A1234567890ABCDA /* Project object */ = {
+		01010101010101010101007A /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1500;
 				LastUpgradeCheck = 1500;
 				TargetAttributes = {
-					A1234567890ABCDC = {
+					01010101010101010101007B = {
 						CreatedOnToolsVersion = 15.0;
+					};
+					0101010101010101010100A4 = {
+						CreatedOnToolsVersion = 15.0;
+						TestTargetID = 01010101010101010101007B;
 					};
 				};
 			};
-			buildConfigurationList = A1234567890ABCDD /* Build configuration list for PBXProject "SportsTracker" */;
+			buildConfigurationList = 0101010101010101010100A9 /* Build configuration list for PBXProject "SportsTracker" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -148,47 +262,84 @@
 				en,
 				Base,
 			);
-			mainGroup = A1234567890ABCD9;
-			productRefGroup = A1234567890ABCDB /* Products */;
+			mainGroup = 01010101010101010101008A;
+			productRefGroup = 01010101010101010101008D /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				A1234567890ABCDC /* SportsTracker */,
+				01010101010101010101007B /* SportsTracker */,
+				0101010101010101010100A4 /* SportsTrackerTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		A1234567890ABCDB /* Resources */ = {
+		0101010101010101010100A3 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A1234567890ABCDE4 /* Preview Assets.xcassets in Resources */,
-				A1234567890ABCDE2 /* Assets.xcassets in Resources */,
+				01010101010101010101011A /* Preview Assets.xcassets in Resources */,
+				01010101010101010101010E /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0101010101010101010100A7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		A1234567890ABCD9 /* Sources */ = {
+		0101010101010101010100A2 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A1234567890ABCDE1 /* ContentView.swift in Sources */,
-				A1234567890ABCDEF /* SportsTrackerApp.swift in Sources */,
-				B1234567890ABCDEF /* LiveActivityWidget.swift in Sources */,
-				B1234567890ABCDE1 /* LiveActivityAttributes.swift in Sources */,
+				01010101010101010101010C /* ContentView.swift in Sources */,
+				01010101010101010101010A /* SportsTrackerApp.swift in Sources */,
+				01010101010101010101011C /* Game.swift in Sources */,
+				01010101010101010101011E /* Team.swift in Sources */,
+				01010101010101010101012A /* Sport.swift in Sources */,
+				01010101010101010101012C /* UserSettings.swift in Sources */,
+				01010101010101010101012E /* TeamSelectionView.swift in Sources */,
+				01010101010101010101013A /* GameStatusView.swift in Sources */,
+				01010101010101010101013C /* GameManager.swift in Sources */,
+				01010101010101010101013E /* ESPNService.swift in Sources */,
+				01010101010101010101013G /* Logger.swift in Sources */,
+				01010101010101010101014A /* TeamDatabase.swift in Sources */,
+				01010101010101010101014C /* GameLiveActivityAttributes.swift in Sources */,
+				01010101010101010101014E /* LiveActivityWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0101010101010101010100A6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				01010101010101010101016A /* SportsTrackerTests.swift in Sources */,
+				01010101010101010101016C /* GameManagerTests.swift in Sources */,
+				01010101010101010101016E /* ESPNServiceTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		0101010101010101010100A8 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 01010101010101010101007B /* SportsTracker */;
+			targetProxy = 01010101010101010101017A /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
-		A1234567890ABCDE8 /* Debug */ = {
+		0101010101010101010100B1 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
@@ -221,7 +372,8 @@
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu11;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_OPTIMIZATION_LEVEL = 0;
@@ -236,19 +388,21 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
 			name = Debug;
 		};
-		A1234567890ABCDE9 /* Release */ = {
+		0101010101010101010100B2 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
@@ -281,7 +435,8 @@
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu11;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
@@ -290,16 +445,16 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
-				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
 		};
-		A1234567890ABCDEA /* Debug */ = {
+		0101010101010101010100B3 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -307,21 +462,27 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"SportsTracker/Preview Content\"";
+				DEVELOPMENT_TEAM = 73N5DGX9PD;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_FILE = SportsTracker/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Sports Tracker";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.sports";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright 2025 Michael VanLoon";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIRequiredDeviceCapabilities = armv7;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.sportsTracker.app;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.mlv-sportsTracker.SportsTracker";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -329,7 +490,7 @@
 			};
 			name = Debug;
 		};
-		A1234567890ABCDEB /* Release */ = {
+		0101010101010101010100B4 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -337,21 +498,27 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"SportsTracker/Preview Content\"";
+				DEVELOPMENT_TEAM = 73N5DGX9PD;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_FILE = SportsTracker/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Sports Tracker";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.sports";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright 2025 Michael VanLoon";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIRequiredDeviceCapabilities = armv7;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.sportsTracker.app;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.mlv-sportsTracker.SportsTracker";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -359,28 +526,75 @@
 			};
 			name = Release;
 		};
+		0101010101010101010100B5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.sportsTracker.SportsTrackerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SportsTracker.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SportsTracker";
+			};
+			name = Debug;
+		};
+		0101010101010101010100B6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.sportsTracker.SportsTrackerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SportsTracker.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SportsTracker";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		A1234567890ABCDD /* Build configuration list for PBXProject "SportsTracker" */ = {
+		0101010101010101010100A1 /* Build configuration list for PBXNativeTarget "SportsTracker" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				A1234567890ABCDE8 /* Debug */,
-				A1234567890ABCDE9 /* Release */,
+				0101010101010101010100B3 /* Debug */,
+				0101010101010101010100B4 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		A1234567890ABCDE7 /* Build configuration list for PBXNativeTarget "SportsTracker" */ = {
+		0101010101010101010100A5 /* Build configuration list for PBXNativeTarget "SportsTrackerTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				A1234567890ABCDEA /* Debug */,
-				A1234567890ABCDEB /* Release */,
+				0101010101010101010100B5 /* Debug */,
+				0101010101010101010100B6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0101010101010101010100A9 /* Build configuration list for PBXProject "SportsTracker" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0101010101010101010100B1 /* Debug */,
+				0101010101010101010100B2 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
 	};
-	rootObject = A1234567890ABCDA /* Project object */;
+	rootObject = 01010101010101010101007A /* Project object */;
 }

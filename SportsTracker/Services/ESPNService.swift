@@ -29,19 +29,19 @@ class ESPNService: ObservableObject {
             }
             
             guard httpResponse.statusCode == 200 else {
-                Logger.error("HTTP error: \(httpResponse.statusCode)", category: .espnAPI)
+                Logger.error("HTTP error: \(httpResponse.statusCode)", category: LogCategory.espnAPI)
                 throw SportsTrackerError.espnAPIError("HTTP \(httpResponse.statusCode)")
             }
             
-            Logger.debug("Received \(data.count) bytes from ESPN API", category: .espnAPI)
+            Logger.debug("Received \(data.count) bytes from ESPN API", category: LogCategory.espnAPI)
             
             let decoder = JSONDecoder()
-            let response = try decoder.decode(ESPNScoreboardResponse.self, from: data)
+            let scoreboardResponse = try decoder.decode(ESPNScoreboardResponse.self, from: data)
             
             let today = Calendar.current.startOfDay(for: Date())
             let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: today)!
             
-            let games = response.events.compactMap { event in
+            let games = scoreboardResponse.events.compactMap { event in
                 let gameDate = ISO8601DateFormatter().date(from: event.date) ?? Date()
                 
                 // Only return games for today in local timezone
@@ -57,14 +57,14 @@ class ESPNService: ObservableObject {
                 return nil
             }
             
-            Logger.info("Found \(games.count) games for team \(teamId) today", category: .espnAPI)
+            Logger.info("Found \(games.count) games for team \(teamId) today", category: LogCategory.espnAPI)
             return games
             
         } catch let decodingError as DecodingError {
-            Logger.error("JSON decoding error: \(decodingError)", category: .espnAPI)
+            Logger.error("JSON decoding error: \(decodingError)", category: LogCategory.espnAPI)
             throw SportsTrackerError.dataParsingError(decodingError.localizedDescription)
         } catch {
-            Logger.error("Network error: \(error)", category: .espnAPI)
+            Logger.error("Network error: \(error)", category: LogCategory.espnAPI)
             throw SportsTrackerError.networkUnavailable
         }
     }

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct TeamSelectionView: View {
-    @StateObject private var settings = UserSettings()
+    @StateObject private var settings = UserSettings.shared
     @State private var availableTeams: [Team] = []
     @State private var isLoading = false
     @State private var searchText = ""
@@ -34,7 +34,7 @@ struct TeamSelectionView: View {
                     if settings.selectedSport != nil {
                         Button("Back") {
                             settings.selectedSport = nil
-                            availableTeams = []
+                            // Don't clear teams - let them reload when sport is reselected
                         }
                     }
                 }
@@ -49,6 +49,15 @@ struct TeamSelectionView: View {
         }
         .onChange(of: settings.selectedSport) { _, newSport in
             if newSport != nil {
+                loadTeamsForSport()
+            } else {
+                // Clear teams when sport is deselected
+                availableTeams = []
+            }
+        }
+        .onAppear {
+            // Load teams if we already have a sport selected
+            if settings.selectedSport != nil && availableTeams.isEmpty {
                 loadTeamsForSport()
             }
         }

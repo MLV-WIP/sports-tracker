@@ -9,6 +9,8 @@ class GameManager: ObservableObject {
     
     @Published var currentGame: Game?
     @Published var currentActivity: Activity<GameLiveActivityAttributes>?
+    @Published var isLoading: Bool = false
+    @Published var lastError: String?
     
     private let espnService = ESPNService.shared
     private let userSettings = UserSettings()
@@ -28,6 +30,8 @@ class GameManager: ObservableObject {
             return
         }
         
+        isLoading = true
+        lastError = nil
         Logger.info("Starting to track today's game for team: \(teamId)", category: .gameManager)
         
         do {
@@ -46,17 +50,23 @@ class GameManager: ObservableObject {
             
             if let game = sortedGames.first, game.shouldShowLiveActivity {
                 Logger.info("Found game to track: \(game.homeTeam.abbreviation) vs \(game.awayTeam.abbreviation)", category: .gameManager)
+                lastError = nil // Clear any previous errors
                 await startLiveActivity(for: game)
                 startPeriodicUpdates()
             } else {
+                let message = "No games scheduled for today"
                 Logger.info("No games today that should show Live Activity", category: .gameManager)
+                lastError = message
             }
         } catch let error as SportsTrackerError {
             Logger.error("Sports Tracker error: \(error.localizedDescription)", category: .gameManager)
-            // Could show user-facing error message here
+            lastError = error.localizedDescription
         } catch {
             Logger.error("Unexpected error fetching games: \(error)", category: .gameManager)
+            lastError = error.localizedDescription
         }
+        
+        isLoading = false
     }
     
     func stopCurrentActivity() async {
@@ -73,14 +83,18 @@ class GameManager: ObservableObject {
         
         let attributes = GameLiveActivityAttributes(
             gameId: game.id,
-            homeTeamId: game.homeTeam.id,
-            awayTeamId: game.awayTeam.id,
-            sport: game.sport,
-            scheduledDate: game.scheduledDate
+            homeTeam: game.homeTeam,
+            awayTeam: game.awayTeam,
+            startTime: game.scheduledDate,
+            sport: game.sport
         )
         
         let contentState = GameLiveActivityAttributes.ContentState(
-            game: game,
+            homeScore: game.homeScore,
+            awayScore: game.awayScore,
+            clock: game.timeRemaining,
+            quarter: game.currentPeriod > 0 ? "\(game.currentPeriod)" : nil,
+            status: game.status,
             lastUpdated: Date()
         )
         
@@ -92,9 +106,9 @@ class GameManager: ObservableObject {
             )
             currentGame = game
             
-            print("Started Live Activity for game: \(game.homeTeam.abbreviation) vs \(game.awayTeam.abbreviation)")
+            Logger.info("Started Live Activity for game: \(game.homeTeam.abbreviation) vs \(game.awayTeam.abbreviation)", category: .gameManager)
         } catch {
-            print("Error starting Live Activity: \(error)")
+            Logger.error("Error starting Live Activity: \(error)", category: .gameManager)
         }
     }
     
@@ -102,7 +116,11 @@ class GameManager: ObservableObject {
         guard let activity = currentActivity else { return }
         
         let contentState = GameLiveActivityAttributes.ContentState(
-            game: game,
+            homeScore: game.homeScore,
+            awayScore: game.awayScore,
+            clock: game.timeRemaining,
+            quarter: game.currentPeriod > 0 ? "\(game.currentPeriod)" : nil,
+            status: game.status,
             lastUpdated: Date()
         )
         

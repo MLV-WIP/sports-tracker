@@ -1,6 +1,7 @@
 import Foundation
 
 struct TeamDatabase {
+    static let shared = TeamDatabase()
     static let footballTeams: [Team] = [
         // SEC
         Team(id: "alabama", name: "Alabama Crimson Tide", abbreviation: "ALA", sport: .football, conference: "SEC", division: "West", primaryColor: "9E1B32", secondaryColor: "FFFFFF", ranking: nil),
@@ -128,5 +129,9 @@ struct TeamDatabase {
     
     static func team(withId id: String, sport: Sport) -> Team? {
         return teams(for: sport).first { $0.id == id }
+    }
+    
+    func team(withId id: String, sport: Sport) -> Team? {
+        return Self.team(withId: id, sport: sport)
     }
 }
