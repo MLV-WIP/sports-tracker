@@ -7,12 +7,40 @@ class ESPNService: ObservableObject {
     private let baseURL = "https://site.api.espn.com/apis/site/v2/sports"
     private let session = URLSession.shared
     
+    #if DEBUG
+    var mockMode: MockGameMode? = nil
+    #endif
+    
     private init() {}
+    
+    #if DEBUG
+    enum MockGameMode {
+        case upcomingInHour
+        case inProgress
+        case justFinished
+    }
+    #endif
     
     // MARK: - Game Data
     
     func fetchTodaysGames(for teamId: String, sport: Sport) async throws -> [Game] {
         Logger.info("Fetching today's games for team: \(teamId), sport: \(sport)", category: .espnAPI)
+        
+        // Get team abbreviation from our database for matching
+        guard let selectedTeam = TeamDatabase.shared.team(withId: teamId, sport: sport) else {
+            Logger.error("Team not found in database: \(teamId)", category: .espnAPI)
+            throw SportsTrackerError.espnAPIError("Team not found: \(teamId)")
+        }
+        
+        #if DEBUG
+        if let mockMode = mockMode {
+            Logger.info("Using mock mode: \(mockMode)", category: .espnAPI)
+            return try await generateMockGames(for: selectedTeam, mockMode: mockMode)
+        }
+        #endif
+        
+        let teamAbbreviation = selectedTeam.abbreviation
+        Logger.info("Looking for games with team abbreviation: \(teamAbbreviation)", category: .espnAPI)
         
         let endpoint = sportEndpoint(for: sport)
         guard let url = URL(string: "\(baseURL)/\(endpoint)/scoreboard") else {
@@ -38,19 +66,99 @@ class ESPNService: ObservableObject {
             let decoder = JSONDecoder()
             let scoreboardResponse = try decoder.decode(ESPNScoreboardResponse.self, from: data)
             
-            let today = Calendar.current.startOfDay(for: Date())
-            let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: today)!
+            // Define "today" as 12:00 AM to 11:59:59 PM in user's local timezone
+            let calendar = Calendar.current
+            let todayStart = calendar.startOfDay(for: Date())
+            let todayEnd = calendar.date(byAdding: .day, value: 1, to: todayStart)!
             
-            let games = scoreboardResponse.events.compactMap { event in
-                let gameDate = ISO8601DateFormatter().date(from: event.date) ?? Date()
+            Logger.debug("Today range (local): \(todayStart) to \(todayEnd)", category: .espnAPI)
+            
+            let games: [Game] = scoreboardResponse.events.compactMap { event in
+                // Parse ESPN date (expected to be in UTC) - try multiple formats
+                let gameStartUTC: Date
                 
-                // Only return games for today in local timezone
-                if gameDate >= today && gameDate < tomorrow {
-                    // Check if this game involves the user's team
-                    let homeTeamId = event.competitions.first?.competitors.first(where: { $0.homeAway == "home" })?.team.id
-                    let awayTeamId = event.competitions.first?.competitors.first(where: { $0.homeAway == "away" })?.team.id
+                // Create multiple formatters for different ESPN date formats
+                let formatters = [
+                    // ESPN format: "2025-09-13T23:45Z" (no seconds)
+                    {
+                        let formatter = DateFormatter()
+                        formatter.dateFormat = "yyyy-MM-dd'T'HH:mm'Z'"
+                        formatter.timeZone = TimeZone(abbreviation: "UTC")
+                        return formatter
+                    }(),
+                    // ESPN format with seconds: "2025-09-13T23:45:00Z"
+                    {
+                        let formatter = DateFormatter()
+                        formatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ss'Z'"
+                        formatter.timeZone = TimeZone(abbreviation: "UTC")
+                        return formatter
+                    }(),
+                    // Standard ISO8601 with fractional seconds
+                    {
+                        let formatter = ISO8601DateFormatter()
+                        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+                        return formatter
+                    }(),
+                    // ISO8601 without fractional seconds
+                    {
+                        let formatter = ISO8601DateFormatter()
+                        formatter.formatOptions = [.withInternetDateTime]
+                        return formatter
+                    }(),
+                    // Basic ISO8601
+                    ISO8601DateFormatter()
+                ]
+                
+                var parsedDate: Date?
+                for formatter in formatters {
+                    if let dateFormatter = formatter as? DateFormatter {
+                        if let date = dateFormatter.date(from: event.date) {
+                            parsedDate = date
+                            break
+                        }
+                    } else if let isoFormatter = formatter as? ISO8601DateFormatter {
+                        if let date = isoFormatter.date(from: event.date) {
+                            parsedDate = date
+                            break
+                        }
+                    }
+                }
+                
+                guard let date = parsedDate else {
+                    Logger.error("Failed to parse game date with any formatter: \(event.date)", category: .espnAPI)
+                    return nil
+                }
+                
+                gameStartUTC = date
+                
+                // Estimate game duration based on sport
+                let estimatedDuration: TimeInterval
+                switch sport {
+                case .football:
+                    estimatedDuration = 3.5 * 3600 // 3.5 hours in seconds
+                case .basketball:
+                    estimatedDuration = 2.5 * 3600 // 2.5 hours in seconds
+                }
+                
+                let gameEndUTC = gameStartUTC.addingTimeInterval(estimatedDuration)
+                
+                Logger.debug("Game times - Start UTC: \(gameStartUTC), End UTC: \(gameEndUTC)", category: .espnAPI)
+                
+                // Check if either the start time OR end time falls within "today" in local timezone
+                let gameStartFallsToday = gameStartUTC >= todayStart && gameStartUTC < todayEnd
+                let gameEndFallsToday = gameEndUTC >= todayStart && gameEndUTC < todayEnd
+                
+                Logger.debug("Timezone check - Start falls today: \(gameStartFallsToday), End falls today: \(gameEndFallsToday)", category: .espnAPI)
+                
+                if gameStartFallsToday || gameEndFallsToday {
+                    // Check if this game involves the user's team by comparing abbreviations
+                    let homeTeamAbbr = event.competitions.first?.competitors.first(where: { $0.homeAway == "home" })?.team.abbreviation
+                    let awayTeamAbbr = event.competitions.first?.competitors.first(where: { $0.homeAway == "away" })?.team.abbreviation
                     
-                    if homeTeamId == teamId || awayTeamId == teamId {
+                    Logger.debug("Game found: \(homeTeamAbbr ?? "?") vs \(awayTeamAbbr ?? "?"), looking for: \(teamAbbreviation)", category: .espnAPI)
+                    
+                    if homeTeamAbbr == teamAbbreviation || awayTeamAbbr == teamAbbreviation {
+                        Logger.info("✅ Match found! Game involves \(teamAbbreviation)", category: .espnAPI)
                         return convertToGame(from: event, sport: sport)
                     }
                 }
@@ -136,7 +244,51 @@ class ESPNService: ObservableObject {
         let homeTeam = convertToTeam(from: homeCompetitor.team, sport: sport)
         let awayTeam = convertToTeam(from: awayCompetitor.team, sport: sport)
         
-        let gameDate = ISO8601DateFormatter().date(from: event.date) ?? Date()
+        // Use the same robust date parsing as in fetchTodaysGames
+        let gameDate: Date = {
+            let formatters = [
+                // ESPN format: "2025-09-13T23:45Z" (no seconds)
+                {
+                    let formatter = DateFormatter()
+                    formatter.dateFormat = "yyyy-MM-dd'T'HH:mm'Z'"
+                    formatter.timeZone = TimeZone(abbreviation: "UTC")
+                    return formatter
+                }(),
+                // ESPN format with seconds: "2025-09-13T23:45:00Z"
+                {
+                    let formatter = DateFormatter()
+                    formatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ss'Z'"
+                    formatter.timeZone = TimeZone(abbreviation: "UTC")
+                    return formatter
+                }(),
+                {
+                    let formatter = ISO8601DateFormatter()
+                    formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+                    return formatter
+                }(),
+                {
+                    let formatter = ISO8601DateFormatter()
+                    formatter.formatOptions = [.withInternetDateTime]
+                    return formatter
+                }(),
+                ISO8601DateFormatter()
+            ]
+            
+            for formatter in formatters {
+                if let dateFormatter = formatter as? DateFormatter {
+                    if let date = dateFormatter.date(from: event.date) {
+                        return date
+                    }
+                } else if let isoFormatter = formatter as? ISO8601DateFormatter {
+                    if let date = isoFormatter.date(from: event.date) {
+                        return date
+                    }
+                }
+            }
+            
+            Logger.error("Could not parse date in convertToGame: \(event.date)", category: .espnAPI)
+            return Date() // Fallback to current date
+        }()
         
         let status = convertGameStatus(from: competition.status.type.name)
         
@@ -258,3 +410,187 @@ struct ESPNRank: Codable {
     let current: Int
     let team: ESPNTeam
 }
+
+// MARK: - Mock Game Generation (Debug Only)
+
+#if DEBUG
+extension ESPNService {
+    private func generateMockGames(for selectedTeam: Team, mockMode: MockGameMode) async throws -> [Game] {
+        let mockOpponent = createMockOpponent(for: selectedTeam.sport)
+        
+        // Create mock ESPN response data that matches the real API structure
+        let mockEvent = createMockESPNEvent(
+            homeTeam: selectedTeam,
+            awayTeam: mockOpponent,
+            sport: selectedTeam.sport,
+            mockMode: mockMode
+        )
+        
+        // Use the existing parsing logic to convert ESPN data to Game
+        guard let game = convertToGame(from: mockEvent, sport: selectedTeam.sport) else {
+            throw SportsTrackerError.dataParsingError("Failed to parse mock game data")
+        }
+        
+        return [game]
+    }
+    
+    private func createMockESPNEvent(homeTeam: Team, awayTeam: Team, sport: Sport, mockMode: MockGameMode) -> ESPNEvent {
+        let gameDate: Date
+        let status: ESPNStatus
+        let homeScore: String
+        let awayScore: String
+        
+        switch mockMode {
+        case .upcomingInHour:
+            gameDate = Date().addingTimeInterval(3600) // 1 hour from now
+            status = ESPNStatus(
+                displayClock: nil,
+                period: nil,
+                type: ESPNStatusType(name: "STATUS_SCHEDULED")
+            )
+            homeScore = "0"
+            awayScore = "0"
+            
+        case .inProgress:
+            gameDate = Date().addingTimeInterval(-1800) // Started 30 minutes ago
+            let (period, clock) = generateRandomGameState(for: sport)
+            let statusName = period == 0 ? "STATUS_HALFTIME" : "STATUS_IN_PROGRESS"
+            
+            status = ESPNStatus(
+                displayClock: clock,
+                period: period > 0 ? period : nil,
+                type: ESPNStatusType(name: statusName)
+            )
+            homeScore = String(Int.random(in: 0...35))
+            awayScore = String(Int.random(in: 0...35))
+            
+        case .justFinished:
+            gameDate = Date().addingTimeInterval(-7200) // Started 2 hours ago
+            status = ESPNStatus(
+                displayClock: "Final",
+                period: sport == .football ? 4 : 2,
+                type: ESPNStatusType(name: "STATUS_FINAL")
+            )
+            homeScore = String(Int.random(in: 14...42))
+            awayScore = String(Int.random(in: 10...38))
+        }
+        
+        let homeCompetitor = ESPNCompetitor(
+            team: ESPNTeam(
+                id: homeTeam.id,
+                displayName: homeTeam.name,
+                abbreviation: homeTeam.abbreviation,
+                color: homeTeam.primaryColor,
+                alternateColor: homeTeam.secondaryColor
+            ),
+            score: homeScore,
+            homeAway: "home"
+        )
+        
+        let awayCompetitor = ESPNCompetitor(
+            team: ESPNTeam(
+                id: awayTeam.id,
+                displayName: awayTeam.name,
+                abbreviation: awayTeam.abbreviation,
+                color: awayTeam.primaryColor,
+                alternateColor: awayTeam.secondaryColor
+            ),
+            score: awayScore,
+            homeAway: "away"
+        )
+        
+        let competition = ESPNCompetition(
+            competitors: [homeCompetitor, awayCompetitor],
+            status: status
+        )
+        
+        // Create properly formatted ISO8601 date string that matches ESPN format
+        let isoFormatter = ISO8601DateFormatter()
+        isoFormatter.formatOptions = [.withInternetDateTime]
+        
+        return ESPNEvent(
+            id: "mock-\(UUID().uuidString)",
+            date: isoFormatter.string(from: gameDate),
+            competitions: [competition]
+        )
+    }
+    
+    private func createMockOpponent(for sport: Sport) -> Team {
+        let opponents: [(name: String, abbreviation: String, color: String)] = {
+            switch sport {
+            case .football:
+                return [
+                    ("Oklahoma Sooners", "OU", "CC0000"),
+                    ("Texas Longhorns", "TEX", "BF5700"),
+                    ("Kansas Jayhawks", "KU", "0051BA"),
+                    ("Baylor Bears", "BAY", "003015"),
+                    ("TCU Horned Frogs", "TCU", "4D1979"),
+                    ("West Virginia Mountaineers", "WVU", "002855")
+                ]
+            case .basketball:
+                return [
+                    ("Kansas Jayhawks", "KU", "0051BA"),
+                    ("Baylor Bears", "BAY", "003015"),
+                    ("Houston Cougars", "HOU", "C8102E"),
+                    ("Cincinnati Bearcats", "CIN", "E00122"),
+                    ("UCF Knights", "UCF", "000000"),
+                    ("BYU Cougars", "BYU", "002654")
+                ]
+            }
+        }()
+        
+        let opponent = opponents.randomElement()!
+        
+        return Team(
+            id: "mock-\(opponent.abbreviation.lowercased())",
+            name: opponent.name,
+            abbreviation: opponent.abbreviation,
+            sport: sport,
+            conference: "Big 12",
+            division: nil,
+            primaryColor: opponent.color,
+            secondaryColor: "FFFFFF",
+            ranking: nil
+        )
+    }
+    
+    private func generateRandomGameState(for sport: Sport) -> (period: Int, timeRemaining: String?) {
+        switch sport {
+        case .football:
+            let periodType = Int.random(in: 1...6)
+            switch periodType {
+            case 1: // First quarter
+                let minutes = Int.random(in: 0...15)
+                let seconds = Int.random(in: 0...59)
+                return (1, String(format: "%d:%02d", minutes, seconds))
+            case 2: // Second quarter
+                let minutes = Int.random(in: 0...15)
+                let seconds = Int.random(in: 0...59)
+                return (2, String(format: "%d:%02d", minutes, seconds))
+            case 3: // Halftime
+                return (0, "Halftime")
+            case 4: // Third quarter
+                let minutes = Int.random(in: 0...15)
+                let seconds = Int.random(in: 0...59)
+                return (3, String(format: "%d:%02d", minutes, seconds))
+            case 5: // Fourth quarter
+                let minutes = Int.random(in: 0...15)
+                let seconds = Int.random(in: 0...59)
+                return (4, String(format: "%d:%02d", minutes, seconds))
+            case 6: // Overtime
+                let minutes = Int.random(in: 0...15)
+                let seconds = Int.random(in: 0...59)
+                return (5, String(format: "%d:%02d OT", minutes, seconds))
+            default:
+                return (1, "15:00")
+            }
+            
+        case .basketball:
+            let half = Int.random(in: 1...2)
+            let minutes = Int.random(in: 0...20)
+            let seconds = Int.random(in: 0...59)
+            return (half, String(format: "%d:%02d", minutes, seconds))
+        }
+    }
+}
+#endif

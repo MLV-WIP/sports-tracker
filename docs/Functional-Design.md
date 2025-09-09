@@ -99,25 +99,32 @@ Sports Tracker is an iOS application that provides persistent, real-time sports 
 ## 5. User Experience Flows
 
 ### 5.1 First-Time Setup Flow
-1. **App Launch** → Welcome screen with app explanation
-2. **Sport Selection** → Choose Football or Basketball
-3. **Team Selection** → Browse teams by conference/division
-4. **Confirmation** → Review selection and enable notifications
-5. **Ready State** → App ready to track games
+1. **App Launch** → Main screen with "Select Team" button
+2. **Team Selection Modal** → Choose sport (Football/Basketball) first
+3. **Team List** → Browse and select team from searchable list with rankings
+4. **Selection Confirmation** → Team highlighted with checkmark, "Done" button enabled
+5. **Return to Main** → Selected team displayed with "Start Live Activity" option
 
-### 5.2 Game Day Experience
-1. **Morning of Game** → User sees no activity yet
+### 5.2 Live Activity Start Flow (Enhanced UX)
+1. **User Taps "Start Live Activity"** → Loading spinner appears with "Checking for games..."
+2. **Games Found** → Green success message: "Live Activity Active" with explanation
+3. **No Games** → Orange info message: "No games scheduled for today" with "Try Again" button
+4. **Error State** → Orange warning with specific error message and "Try Again" option
+5. **Active State** → Green confirmation with "Stop Live Activity" option
+
+### 5.3 Game Day Experience  
+1. **Morning of Game** → User can start Live Activity, sees countdown
 2. **Pre-Game Window** → Live Activity appears with countdown
 3. **Game Starts** → Activity updates to live score format
-4. **During Game** → Automatic score and time updates
+4. **During Game** → Automatic score and time updates every 15 seconds
 5. **Game Ends** → Activity shows "FINAL" status
 6. **5 Minutes Later** → Activity automatically dismisses
 
-### 5.3 Off-Day Experience
-1. **No Scheduled Games** → No Live Activities appear
-2. **App Launch** → Shows next scheduled game information
-3. **Settings Access** → User can change team selection
-4. **Passive State** → App waits for next game day
+### 5.4 Off-Day Experience
+1. **No Scheduled Games** → "Start Live Activity" shows informative message
+2. **App Launch** → Shows selected team with clear status
+3. **Team Change** → "Select Team" button available anytime
+4. **Passive State** → App waits for next game day with clear user feedback
 
 ## 6. Functional Requirements
 
@@ -161,6 +168,9 @@ Sports Tracker is an iOS application that provides persistent, real-time sports 
 - **NFR-010**: Clear visual hierarchy in Live Activities
 - **NFR-011**: Accessible design following iOS guidelines
 - **NFR-012**: Consistent color schemes matching team branding
+- **NFR-013**: Loading states and user feedback for all async operations
+- **NFR-014**: Error messages must be actionable and user-friendly
+- **NFR-015**: Visual distinction between different app states (loading, error, success)
 
 ## 8. Constraints and Limitations
 

@@ -25,6 +25,25 @@ struct ContentView: View {
                     selectedTeamView
                     
                     liveActivitySection
+                    
+                    #if DEBUG
+                    debugTestSection
+                    
+                    VStack(spacing: 8) {
+                        Text("Live Activity Diagnostics")
+                            .font(.headline)
+                            .foregroundColor(.blue)
+                        
+                        Button("Check Requirements") {
+                            gameManager.checkLiveActivityRequirements()
+                        }
+                        .buttonStyle(.bordered)
+                        .font(.caption)
+                    }
+                    .padding()
+                    .background(Color.blue.opacity(0.1))
+                    .cornerRadius(12)
+                    #endif
                 } else {
                     Text("Select a team to get started")
                         .foregroundColor(.secondary)
@@ -63,20 +82,48 @@ struct ContentView: View {
                 .padding()
                 .background(Color(.systemGray6))
                 .cornerRadius(12)
-            } else if let error = gameManager.lastError {
-                // Error state
+            } else if gameManager.isWaitingForGameDay {
+                // Waiting state - no games today (normal)
                 VStack(spacing: 8) {
-                    Image(systemName: "exclamationmark.triangle")
+                    Image(systemName: "calendar.badge.clock")
                         .font(.title2)
-                        .foregroundColor(.orange)
+                        .foregroundColor(.blue)
                     
-                    Text("Unable to start Live Activity")
+                    Text("Waiting for Game Day")
                         .font(.headline)
                         .fontWeight(.semibold)
+                        .foregroundColor(.primary)
                     
-                    Text(error.contains("No games") ? 
-                         "No games scheduled for today. Live Activities will start automatically when your team has a game." : 
-                         error)
+                    Text("No games scheduled for today. Live Activities will start automatically when your team has a game.")
+                        .font(.body)
+                        .foregroundColor(.secondary)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                    
+                    Button("Check Again") {
+                        Task {
+                            await gameManager.startTrackingTodaysGame()
+                        }
+                    }
+                    .buttonStyle(.bordered)
+                    .padding(.top, 4)
+                }
+                .padding()
+                .background(Color.blue.opacity(0.1))
+                .cornerRadius(12)
+            } else if let error = gameManager.lastError {
+                // Error state - actual failures
+                VStack(spacing: 8) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(.title2)
+                        .foregroundColor(.red)
+                    
+                    Text("Unable to Check for Games")
+                        .font(.headline)
+                        .fontWeight(.semibold)
+                        .foregroundColor(.red)
+                    
+                    Text(error)
                         .font(.body)
                         .foregroundColor(.secondary)
                         .multilineTextAlignment(.center)
@@ -91,7 +138,7 @@ struct ContentView: View {
                     .padding(.top, 4)
                 }
                 .padding()
-                .background(Color.orange.opacity(0.1))
+                .background(Color.red.opacity(0.1))
                 .cornerRadius(12)
             } else if gameManager.currentActivity != nil {
                 // Active state
@@ -109,6 +156,12 @@ struct ContentView: View {
                         .font(.body)
                         .foregroundColor(.secondary)
                         .multilineTextAlignment(.center)
+                    
+                    if let activity = gameManager.currentActivity {
+                        Text("Activity ID: \(activity.id)")
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                    }
                     
                     Button("Stop Live Activity") {
                         Task {
@@ -145,23 +198,95 @@ struct ContentView: View {
     
     @ViewBuilder
     private var selectedTeamView: some View {
-        VStack(spacing: 8) {
-            Text("Following")
-                .font(.caption)
-                .foregroundColor(.secondary)
+        VStack(spacing: 12) {
+            VStack(spacing: 4) {
+                Text("Following")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                
+                Text(settings.selectedTeam?.name ?? "Selected Team")
+                    .font(.headline)
+                    .fontWeight(.semibold)
+                    .multilineTextAlignment(.center)
+                
+                Text(settings.selectedSport?.displayName ?? "")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
             
-            Text(settings.selectedTeam?.name ?? "Selected Team")
-                .font(.headline)
-                .fontWeight(.semibold)
-            
-            Text(settings.selectedSport?.displayName ?? "")
-                .font(.caption)
-                .foregroundColor(.secondary)
+            Button("Change Team") {
+                // Stop any active Live Activity when changing teams
+                if gameManager.currentActivity != nil {
+                    Task {
+                        await gameManager.stopCurrentActivity()
+                    }
+                }
+                showingTeamSelection = true
+            }
+            .font(.caption)
+            .foregroundColor(.blue)
+            .accessibilityLabel("Change selected team")
+            .accessibilityHint("Opens team selection to choose a different team")
         }
         .padding()
         .background(Color(.systemGray6))
         .cornerRadius(12)
     }
+    
+    #if DEBUG
+    @ViewBuilder
+    private var debugTestSection: some View {
+        VStack(spacing: 12) {
+            Text("Debug Test Mode")
+                .font(.headline)
+                .foregroundColor(.orange)
+            
+            Text("Mock Game Testing")
+                .font(.caption)
+                .foregroundColor(.secondary)
+            
+            HStack(spacing: 8) {
+                Button("Starting in 1hr") {
+                    Task {
+                        await gameManager.startMockGameStartingInHour()
+                    }
+                }
+                .buttonStyle(.bordered)
+                .font(.caption)
+                
+                Button("In Progress") {
+                    Task {
+                        await gameManager.startMockGameInProgress()
+                    }
+                }
+                .buttonStyle(.bordered)
+                .font(.caption)
+                
+                Button("Just Finished") {
+                    Task {
+                        await gameManager.startMockGameJustFinished()
+                    }
+                }
+                .buttonStyle(.bordered)
+                .font(.caption)
+            }
+            
+            if gameManager.isTestMode {
+                Button("Stop Mock Game") {
+                    Task {
+                        await gameManager.stopMockGame()
+                    }
+                }
+                .buttonStyle(.bordered)
+                .font(.caption)
+                .foregroundColor(.red)
+            }
+        }
+        .padding()
+        .background(Color.orange.opacity(0.1))
+        .cornerRadius(12)
+    }
+    #endif
     
 }
 

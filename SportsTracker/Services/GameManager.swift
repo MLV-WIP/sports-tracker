@@ -3,17 +3,36 @@ import ActivityKit
 import BackgroundTasks
 import UIKit
 
+// Live Activity Attributes - must match widget extension
+struct SportsTrackerWidgetAttributes: ActivityAttributes {
+    public struct ContentState: Codable, Hashable {
+        var homeScore: Int
+        var awayScore: Int
+        var status: String
+        var lastUpdated: Date
+    }
+    
+    var gameId: String
+    var homeTeam: String
+    var awayTeam: String
+}
+
 @MainActor
 class GameManager: ObservableObject {
     static let shared = GameManager()
     
     @Published var currentGame: Game?
-    @Published var currentActivity: Activity<GameLiveActivityAttributes>?
+    @Published var currentActivity: Activity<SportsTrackerWidgetAttributes>?
     @Published var isLoading: Bool = false
     @Published var lastError: String?
+    @Published var isWaitingForGameDay: Bool = false
+    
+    #if DEBUG
+    @Published var isTestMode: Bool = false
+    #endif
     
     private let espnService = ESPNService.shared
-    private let userSettings = UserSettings()
+    private let userSettings = UserSettings.shared
     private var updateTimer: Timer?
     private var dismissalTimer: Timer?
     
@@ -32,6 +51,7 @@ class GameManager: ObservableObject {
         
         isLoading = true
         lastError = nil
+        isWaitingForGameDay = false
         Logger.info("Starting to track today's game for team: \(teamId)", category: .gameManager)
         
         do {
@@ -50,20 +70,23 @@ class GameManager: ObservableObject {
             
             if let game = sortedGames.first, game.shouldShowLiveActivity {
                 Logger.info("Found game to track: \(game.homeTeam.abbreviation) vs \(game.awayTeam.abbreviation)", category: .gameManager)
-                lastError = nil // Clear any previous errors
+                lastError = nil
+                isWaitingForGameDay = false
                 await startLiveActivity(for: game)
                 startPeriodicUpdates()
             } else {
-                let message = "No games scheduled for today"
                 Logger.info("No games today that should show Live Activity", category: .gameManager)
-                lastError = message
+                lastError = nil
+                isWaitingForGameDay = true
             }
         } catch let error as SportsTrackerError {
             Logger.error("Sports Tracker error: \(error.localizedDescription)", category: .gameManager)
             lastError = error.localizedDescription
+            isWaitingForGameDay = false
         } catch {
             Logger.error("Unexpected error fetching games: \(error)", category: .gameManager)
             lastError = error.localizedDescription
+            isWaitingForGameDay = false
         }
         
         isLoading = false
@@ -78,49 +101,57 @@ class GameManager: ObservableObject {
     // MARK: - Live Activity Management
     
     private func startLiveActivity(for game: Game) async {
+        Logger.info("🚀 Attempting to start Live Activity for game: \(game.homeTeam.abbreviation) vs \(game.awayTeam.abbreviation)", category: .gameManager)
+        Logger.info("📱 Game status: \(game.status), scheduled: \(game.scheduledDate)", category: .gameManager)
+        
+        // Check ActivityKit availability
+        if !ActivityAuthorizationInfo().areActivitiesEnabled {
+            Logger.error("❌ Live Activities are not enabled in settings", category: .gameManager)
+            lastError = "Live Activities disabled in Settings"
+            return
+        }
+        
         // End any existing activity first
         await endLiveActivity()
         
-        let attributes = GameLiveActivityAttributes(
+        let attributes = SportsTrackerWidgetAttributes(
             gameId: game.id,
-            homeTeam: game.homeTeam,
-            awayTeam: game.awayTeam,
-            startTime: game.scheduledDate,
-            sport: game.sport
+            homeTeam: game.homeTeam.abbreviation,
+            awayTeam: game.awayTeam.abbreviation
         )
         
-        let contentState = GameLiveActivityAttributes.ContentState(
+        let contentState = SportsTrackerWidgetAttributes.ContentState(
             homeScore: game.homeScore,
             awayScore: game.awayScore,
-            clock: game.timeRemaining,
-            quarter: game.currentPeriod > 0 ? "\(game.currentPeriod)" : nil,
-            status: game.status,
+            status: game.status.displayName,
             lastUpdated: Date()
         )
         
+        Logger.info("📊 Content state - Home: \(game.homeScore), Away: \(game.awayScore), Status: \(game.status)", category: .gameManager)
+        
         do {
-            currentActivity = try Activity<GameLiveActivityAttributes>.request(
+            currentActivity = try Activity<SportsTrackerWidgetAttributes>.request(
                 attributes: attributes,
                 content: .init(state: contentState, staleDate: nil),
                 pushType: nil
             )
             currentGame = game
             
-            Logger.info("Started Live Activity for game: \(game.homeTeam.abbreviation) vs \(game.awayTeam.abbreviation)", category: .gameManager)
+            Logger.info("✅ Successfully started Live Activity for game: \(game.homeTeam.abbreviation) vs \(game.awayTeam.abbreviation)", category: .gameManager)
+            Logger.info("🔗 Activity ID: \(currentActivity?.id ?? "unknown")", category: .gameManager)
         } catch {
-            Logger.error("Error starting Live Activity: \(error)", category: .gameManager)
+            Logger.error("❌ Error starting Live Activity: \(error)", category: .gameManager)
+            lastError = "Failed to start Live Activity: \(error.localizedDescription)"
         }
     }
     
     private func updateLiveActivity(with game: Game) async {
         guard let activity = currentActivity else { return }
         
-        let contentState = GameLiveActivityAttributes.ContentState(
+        let contentState = SportsTrackerWidgetAttributes.ContentState(
             homeScore: game.homeScore,
             awayScore: game.awayScore,
-            clock: game.timeRemaining,
-            quarter: game.currentPeriod > 0 ? "\(game.currentPeriod)" : nil,
-            status: game.status,
+            status: game.status.displayName,
             lastUpdated: Date()
         )
         
@@ -220,7 +251,7 @@ class GameManager: ObservableObject {
     // MARK: - Activity Check
     
     private func checkForActiveActivity() {
-        currentActivity = Activity<GameLiveActivityAttributes>.activities.first
+        currentActivity = Activity<SportsTrackerWidgetAttributes>.activities.first
         
         if currentActivity != nil {
             startPeriodicUpdates()
@@ -255,4 +286,75 @@ class GameManager: ObservableObject {
         
         try? BGTaskScheduler.shared.submit(request)
     }
+    
+    // MARK: - Mock Game Testing (Debug Only)
+    
+    #if DEBUG
+    func checkLiveActivityRequirements() {
+        Logger.info("🔍 Checking Live Activity Requirements", category: .gameManager)
+        
+        // Check authorization
+        let authInfo = ActivityAuthorizationInfo()
+        Logger.info("📱 Live Activities enabled: \(authInfo.areActivitiesEnabled)", category: .gameManager)
+        
+        // Check device capability
+        Logger.info("📱 ActivityKit available: \(Activity<SportsTrackerWidgetAttributes>.activities.count >= 0)", category: .gameManager)
+        
+        // Check current activities
+        let activeActivities = Activity<SportsTrackerWidgetAttributes>.activities
+        Logger.info("📱 Current active activities: \(activeActivities.count)", category: .gameManager)
+        
+        for activity in activeActivities {
+            Logger.info("📱 Active activity: \(activity.id), state: \(activity.activityState)", category: .gameManager)
+        }
+        
+        if !authInfo.areActivitiesEnabled {
+            lastError = "Live Activities are disabled. Enable in Settings > Sports Tracker > Live Activities"
+        }
+    }
+    
+    func startMockGameStartingInHour() async {
+        guard let teamId = userSettings.selectedTeamId else { return }
+        
+        Logger.info("Starting mock game (upcoming in 1 hour) for team: \(teamId)", category: .gameManager)
+        
+        espnService.mockMode = .upcomingInHour
+        isTestMode = true
+        
+        // Use the regular game tracking flow which will now use mock data
+        await startTrackingTodaysGame()
+    }
+    
+    func startMockGameInProgress() async {
+        guard let teamId = userSettings.selectedTeamId else { return }
+        
+        Logger.info("Starting mock game (in progress) for team: \(teamId)", category: .gameManager)
+        
+        espnService.mockMode = .inProgress
+        isTestMode = true
+        
+        // Use the regular game tracking flow which will now use mock data
+        await startTrackingTodaysGame()
+    }
+    
+    func startMockGameJustFinished() async {
+        guard let teamId = userSettings.selectedTeamId else { return }
+        
+        Logger.info("Starting mock game (just finished) for team: \(teamId)", category: .gameManager)
+        
+        espnService.mockMode = .justFinished
+        isTestMode = true
+        
+        // Use the regular game tracking flow which will now use mock data
+        await startTrackingTodaysGame()
+    }
+    
+    func stopMockGame() async {
+        Logger.info("Stopping mock game mode", category: .gameManager)
+        
+        espnService.mockMode = nil
+        isTestMode = false
+        await stopCurrentActivity()
+    }
+    #endif
 }

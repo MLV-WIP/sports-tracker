@@ -63,6 +63,61 @@ struct MainGameStatusView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                 }
                 
+                #if DEBUG
+                VStack(spacing: 8) {
+                    Text("Debug Test Mode")
+                        .font(.headline)
+                        .foregroundColor(.orange)
+                    
+                    HStack(spacing: 6) {
+                        Button("Starting in 1hr") {
+                            Task {
+                                await gameManager.startMockGameStartingInHour()
+                            }
+                        }
+                        .buttonStyle(.bordered)
+                        .font(.caption2)
+                        
+                        Button("In Progress") {
+                            Task {
+                                await gameManager.startMockGameInProgress()
+                            }
+                        }
+                        .buttonStyle(.bordered)
+                        .font(.caption2)
+                        
+                        Button("Just Finished") {
+                            Task {
+                                await gameManager.startMockGameJustFinished()
+                            }
+                        }
+                        .buttonStyle(.bordered)
+                        .font(.caption2)
+                    }
+                    
+                    if gameManager.isTestMode {
+                        Button("Stop Mock Game") {
+                            Task {
+                                await gameManager.stopMockGame()
+                            }
+                        }
+                        .buttonStyle(.bordered)
+                        .font(.caption2)
+                        .foregroundColor(.red)
+                    }
+                    
+                    Button("Check LA Reqs") {
+                        gameManager.checkLiveActivityRequirements()
+                    }
+                    .buttonStyle(.bordered)
+                    .font(.caption2)
+                    .foregroundColor(.blue)
+                }
+                .padding(8)
+                .background(Color.orange.opacity(0.1))
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+                #endif
+                
             } else {
                 EmptyStateView()
             }

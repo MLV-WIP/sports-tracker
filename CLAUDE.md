@@ -76,6 +76,35 @@ Sports Tracker is an iOS app that displays live sports scores and game informati
 - `football/college-football`
 - `basketball/mens-college-basketball`
 
+## Recent Changes & Bug Fixes (September 2024)
+
+### ✅ Major Fixes Completed
+- **Team Selection Bug Fix**: Fixed UserSettings singleton usage - both ContentView and TeamSelectionView now use `UserSettings.shared` 
+- **Teams List Persistence**: Fixed issue where teams list would disappear when navigating back/forth in team selection
+- **Content Display**: Fixed ContentView to show actual selected team name instead of placeholder text
+- **User Experience**: Added comprehensive loading states, error handling, and user feedback for Live Activity operations
+- **Visual Feedback**: Implemented distinct UI states (loading, error, success) with appropriate colors and messaging
+
+### 🎨 User Experience Improvements
+- **Loading States**: Added progress indicators when checking for games
+- **Error Messages**: Clear, actionable error messages when no games found or API issues occur
+- **Success Feedback**: Visual confirmation when Live Activities are active
+- **Informational Text**: Helpful explanations of what Live Activities do and when they appear
+
+### 🔧 Technical Improvements  
+- **GameManager State Management**: Added `isLoading` and `lastError` @Published properties for UI binding
+- **Comprehensive Error Handling**: GameManager now properly sets user-facing error messages
+- **Shared State Management**: Fixed singleton pattern usage across all UserSettings instances
+
+### 📱 App Icon Setup
+- **Icon Generation Script**: Created automated script (`generate_app_icons.sh`) to convert SVG to all required PNG sizes
+- **Asset Configuration**: App icon configuration prepared for all required iOS sizes (40px to 1024px)
+
+### 🧩 Build System
+- **Project File Recovery**: Completely regenerated corrupted project.pbxproj with clean structure
+- **Missing Dependencies**: Fixed Logger and SportsTrackerError references
+- **Live Activity Integration**: Updated GameLiveActivityAttributes and ContentState structure for proper ActivityKit usage
+
 ## Key Implementation Notes
 
 - All game date comparisons use local timezone via `Calendar.current`
@@ -83,3 +112,6 @@ Sports Tracker is an iOS app that displays live sports scores and game informati
 - Background tasks registered for score updates when app not active
 - Team rankings fetched separately and merged with game data
 - 5-minute post-game dismissal implemented via Timer in GameManager
+- **UserSettings.shared** singleton ensures consistent state across all views
+- Comprehensive error handling provides user feedback instead of silent failures
+- Loading states and visual feedback create professional user experience

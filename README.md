@@ -72,13 +72,14 @@ Sports Tracker is a modern iOS app that provides real-time sports score tracking
 2. Tap "Select Team"
 3. Choose your sport (Football or Basketball)
 4. Select your team from the list
-5. Tap "Done"
+5. Tap "Done" - you'll return to the main screen showing your selected team
 
 ### Starting Live Activities
-1. Ensure your team has a game scheduled today
-2. Tap "Start Live Activity"
-3. The activity will appear on your lock screen
-4. Updates will continue automatically during the game
+1. Tap "Start Live Activity" on the main screen
+2. You'll see a loading indicator while the app checks for games
+3. **If games found**: Activity will appear on your lock screen with success message
+4. **If no games today**: You'll see an informative message explaining Live Activities will start automatically when your team has a game
+5. Updates will continue automatically during live games
 
 ### Viewing Live Updates
 - **Lock Screen**: Full game information with scores and time
@@ -152,12 +153,20 @@ Background tasks are automatically registered in `Info.plist`:
 
 ### App Store Submission Checklist
 
-- [ ] App icons (all sizes included)
+- [x] App icons (all sizes included) - Use `generate_app_icons.sh` script
 - [ ] Screenshots showing Live Activities
 - [ ] Privacy policy (for ESPN data usage)
 - [ ] App description mentioning Live Activities
 - [ ] Tested on physical device
 - [ ] Background App Refresh mentioned in description
+
+### App Icon Generation
+The project includes an automated icon generation script:
+```bash
+# Export sports icon from SF Symbols as SVG, then:
+./generate_app_icons.sh ~/Downloads/sportscourt.fill.svg
+```
+This creates all required PNG sizes (20px to 1024px) in the correct AppIcon.appiconset format.
 
 ### Release Process
 
@@ -177,7 +186,8 @@ Background tasks are automatically registered in `Info.plist`:
 **Live Activities not appearing**
 - Verify iOS 16.1+ on device
 - Check Live Activity permissions in Settings
-- Ensure team has games scheduled today
+- If you see "No games scheduled for today" message, this is normal - Live Activities only appear on game days
+- Try the "Try Again" button if you think there should be games
 - Restart app and try again
 
 **Dynamic Island not working**  
@@ -231,6 +241,14 @@ For issues and feature requests:
 [License information - to be added based on project requirements]
 
 ## Changelog
+
+### Version 1.0.1 (Current)
+- **Fixed**: Team selection persistence bug - settings now properly shared between views
+- **Fixed**: Teams list disappearing when navigating back/forth in team selection
+- **Enhanced**: Added comprehensive user feedback for Live Activity operations
+- **Added**: Loading states, error messages, and success confirmations
+- **Added**: App icon generation script and asset preparation
+- **Improved**: User experience with clear messaging when no games are scheduled
 
 ### Version 1.0.0
 - Initial release

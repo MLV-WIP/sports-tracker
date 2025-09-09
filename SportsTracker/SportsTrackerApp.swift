@@ -1,5 +1,6 @@
 import SwiftUI
 import ActivityKit
+import WidgetKit
 
 @main
 struct SportsTrackerApp: App {
@@ -15,3 +16,4 @@ struct SportsTrackerApp: App {
         }
     }
 }
+

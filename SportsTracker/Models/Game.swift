@@ -1,6 +1,6 @@
 import Foundation
 
-struct Game: Codable, Identifiable {
+struct Game: Codable, Identifiable, Hashable {
     let id: String
     let homeTeam: Team
     let awayTeam: Team
