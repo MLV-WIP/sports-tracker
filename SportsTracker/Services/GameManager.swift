@@ -10,6 +10,10 @@ struct SportsTrackerWidgetAttributes: ActivityAttributes {
         var awayScore: Int
         var status: String
         var lastUpdated: Date
+        var currentPeriod: Int
+        var timeRemaining: String?
+        var gameStartTime: Date?
+        var sport: String
     }
     
     var gameId: String
@@ -124,7 +128,11 @@ class GameManager: ObservableObject {
             homeScore: game.homeScore,
             awayScore: game.awayScore,
             status: game.status.displayName,
-            lastUpdated: Date()
+            lastUpdated: Date(),
+            currentPeriod: game.currentPeriod,
+            timeRemaining: game.timeRemaining,
+            gameStartTime: game.status == .scheduled ? game.scheduledDate : nil,
+            sport: game.sport.rawValue
         )
         
         Logger.info("📊 Content state - Home: \(game.homeScore), Away: \(game.awayScore), Status: \(game.status)", category: .gameManager)
@@ -152,7 +160,11 @@ class GameManager: ObservableObject {
             homeScore: game.homeScore,
             awayScore: game.awayScore,
             status: game.status.displayName,
-            lastUpdated: Date()
+            lastUpdated: Date(),
+            currentPeriod: game.currentPeriod,
+            timeRemaining: game.timeRemaining,
+            gameStartTime: game.status == .scheduled ? game.scheduledDate : nil,
+            sport: game.sport.rawValue
         )
         
         await activity.update(.init(state: contentState, staleDate: nil))

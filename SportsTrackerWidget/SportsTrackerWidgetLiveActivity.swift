@@ -9,6 +9,10 @@ struct SportsTrackerWidgetAttributes: ActivityAttributes {
         var awayScore: Int
         var status: String
         var lastUpdated: Date
+        var currentPeriod: Int
+        var timeRemaining: String?
+        var gameStartTime: Date?
+        var sport: String
     }
 
     // Fixed non-changing properties about your activity go here!
@@ -18,6 +22,79 @@ struct SportsTrackerWidgetAttributes: ActivityAttributes {
 }
 
 struct SportsTrackerWidgetLiveActivity: Widget {
+    
+    // MARK: - Helper Functions
+    
+    private func shouldShowCountdown(_ context: ActivityViewContext<SportsTrackerWidgetAttributes>) -> Bool {
+        return context.state.status == "Scheduled" && context.state.gameStartTime != nil
+    }
+    
+    private func shouldShowScores(_ context: ActivityViewContext<SportsTrackerWidgetAttributes>) -> Bool {
+        let status = context.state.status
+        return status == "Live" || status == "Final" || status == "Halftime"
+    }
+    
+    private func getCountdownText(_ context: ActivityViewContext<SportsTrackerWidgetAttributes>) -> String {
+        guard let startTime = context.state.gameStartTime else { return "Game Time" }
+        
+        let timeInterval = startTime.timeIntervalSince(Date())
+        if timeInterval <= 0 { return "Game Time" }
+        
+        let hours = Int(timeInterval) / 3600
+        let minutes = Int(timeInterval) % 3600 / 60
+        
+        if hours > 0 {
+            return "\(hours)h \(minutes)m"
+        } else if minutes > 0 {
+            return "\(minutes)m"
+        } else {
+            return "Starting"
+        }
+    }
+    
+    private func getPeriodDisplay(_ context: ActivityViewContext<SportsTrackerWidgetAttributes>) -> String {
+        let period = context.state.currentPeriod
+        let sport = context.state.sport
+        let timeRemaining = context.state.timeRemaining ?? ""
+        
+        if context.state.status == "Halftime" {
+            return "Halftime"
+        }
+        
+        if context.state.status == "Final" {
+            return "Final"
+        }
+        
+        guard context.state.status == "Live" else {
+            return context.state.status
+        }
+        
+        let periodName: String
+        if sport == "football" {
+            switch period {
+            case 1: periodName = "1st"
+            case 2: periodName = "2nd"  
+            case 3: periodName = "3rd"
+            case 4: periodName = "4th"
+            case 5: periodName = "OT"
+            default: periodName = "OT\(period - 4)"
+            }
+        } else { // basketball
+            switch period {
+            case 1: periodName = "1st Half"
+            case 2: periodName = "2nd Half"
+            case 3: periodName = "OT"
+            default: periodName = "OT\(period - 2)"
+            }
+        }
+        
+        if !timeRemaining.isEmpty && timeRemaining != "0:00" {
+            return "\(periodName) • \(timeRemaining)"
+        } else {
+            return periodName
+        }
+    }
+
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: SportsTrackerWidgetAttributes.self) { context in
             // Lock screen/banner UI goes here
@@ -25,19 +102,45 @@ struct SportsTrackerWidgetLiveActivity: Widget {
                 HStack {
                     VStack {
                         Text(context.attributes.homeTeam)
-                        Text("\(context.state.homeScore)")
-                            .font(.title)
+                            .font(.headline)
+                        if shouldShowScores(context) {
+                            Text("\(context.state.homeScore)")
+                                .font(.title)
+                                .fontWeight(.bold)
+                        } else if shouldShowCountdown(context) {
+                            Text("vs")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
                     }
+                    
                     Spacer()
+                    
                     VStack {
-                        Text(context.state.status)
-                            .font(.caption)
+                        if shouldShowCountdown(context) {
+                            Text("Starts in")
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                            Text(getCountdownText(context))
+                                .font(.headline)
+                                .fontWeight(.semibold)
+                        } else {
+                            Text(getPeriodDisplay(context))
+                                .font(.caption)
+                                .fontWeight(.medium)
+                        }
                     }
+                    
                     Spacer()
+                    
                     VStack {
                         Text(context.attributes.awayTeam)
-                        Text("\(context.state.awayScore)")
-                            .font(.title)
+                            .font(.headline)
+                        if shouldShowScores(context) {
+                            Text("\(context.state.awayScore)")
+                                .font(.title)
+                                .fontWeight(.bold)
+                        }
                     }
                 }
             }
@@ -52,21 +155,43 @@ struct SportsTrackerWidgetLiveActivity: Widget {
                     VStack {
                         Text(context.attributes.homeTeam)
                             .font(.caption)
-                        Text("\(context.state.homeScore)")
-                            .font(.title2)
+                        if shouldShowScores(context) {
+                            Text("\(context.state.homeScore)")
+                                .font(.title2)
+                                .fontWeight(.bold)
+                        } else if shouldShowCountdown(context) {
+                            Text("vs")
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                        }
                     }
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     VStack {
                         Text(context.attributes.awayTeam)
                             .font(.caption)
-                        Text("\(context.state.awayScore)")
-                            .font(.title2)
+                        if shouldShowScores(context) {
+                            Text("\(context.state.awayScore)")
+                                .font(.title2)
+                                .fontWeight(.bold)
+                        }
                     }
                 }
                 DynamicIslandExpandedRegion(.center) {
-                    Text(context.state.status)
-                        .font(.caption)
+                    VStack {
+                        if shouldShowCountdown(context) {
+                            Text("Starts in")
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                            Text(getCountdownText(context))
+                                .font(.headline)
+                                .fontWeight(.semibold)
+                        } else {
+                            Text(getPeriodDisplay(context))
+                                .font(.caption)
+                                .fontWeight(.medium)
+                        }
+                    }
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     Text("Last Updated: \(context.state.lastUpdated.formatted(date: .omitted, time: .shortened))")
@@ -76,19 +201,41 @@ struct SportsTrackerWidgetLiveActivity: Widget {
                 VStack {
                     Text(context.attributes.homeTeam)
                         .font(.caption2)
-                    Text("\(context.state.homeScore)")
-                        .font(.caption)
+                    if shouldShowScores(context) {
+                        Text("\(context.state.homeScore)")
+                            .font(.caption)
+                            .fontWeight(.semibold)
+                    } else if shouldShowCountdown(context) {
+                        Text("vs")
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                    }
                 }
             } compactTrailing: {
                 VStack {
                     Text(context.attributes.awayTeam)
                         .font(.caption2)
-                    Text("\(context.state.awayScore)")
-                        .font(.caption)
+                    if shouldShowScores(context) {
+                        Text("\(context.state.awayScore)")
+                            .font(.caption)
+                            .fontWeight(.semibold)
+                    } else if shouldShowCountdown(context) {
+                        Text(getCountdownText(context))
+                            .font(.caption2)
+                            .fontWeight(.semibold)
+                    }
                 }
             } minimal: {
-                Text("\(context.state.homeScore)-\(context.state.awayScore)")
-                    .font(.caption2)
+                if shouldShowScores(context) {
+                    Text("\(context.state.homeScore)-\(context.state.awayScore)")
+                        .font(.caption2)
+                } else if shouldShowCountdown(context) {
+                    Text(getCountdownText(context))
+                        .font(.caption2)
+                } else {
+                    Text(getPeriodDisplay(context))
+                        .font(.caption2)
+                }
             }
             .widgetURL(URL(string: "sportsTracker://game"))
             .keylineTint(Color.blue)
@@ -96,8 +243,37 @@ struct SportsTrackerWidgetLiveActivity: Widget {
     }
 }
 
-#Preview("Live Activity", as: .content, using: SportsTrackerWidgetAttributes(gameId: "test", homeTeam: "ISU", awayTeam: "TEX")) {
+#Preview("Live Activity - Live Game", as: .content, using: SportsTrackerWidgetAttributes(gameId: "test", homeTeam: "ISU", awayTeam: "TEX")) {
     SportsTrackerWidgetLiveActivity()
 } contentStates: {
-    SportsTrackerWidgetAttributes.ContentState(homeScore: 14, awayScore: 7, status: "Q2", lastUpdated: Date())
+    SportsTrackerWidgetAttributes.ContentState(
+        homeScore: 14, 
+        awayScore: 7, 
+        status: "Live", 
+        lastUpdated: Date(),
+        currentPeriod: 2,
+        timeRemaining: "8:32",
+        gameStartTime: nil,
+        sport: "football"
+    )
+    SportsTrackerWidgetAttributes.ContentState(
+        homeScore: 0, 
+        awayScore: 0, 
+        status: "Scheduled", 
+        lastUpdated: Date(),
+        currentPeriod: 1,
+        timeRemaining: nil,
+        gameStartTime: Date().addingTimeInterval(3600),
+        sport: "football"
+    )
+    SportsTrackerWidgetAttributes.ContentState(
+        homeScore: 78, 
+        awayScore: 82, 
+        status: "Live", 
+        lastUpdated: Date(),
+        currentPeriod: 2,
+        timeRemaining: "12:45",
+        gameStartTime: nil,
+        sport: "basketball"
+    )
 }
