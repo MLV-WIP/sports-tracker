@@ -52,6 +52,24 @@ struct SportsTrackerWidgetLiveActivity: Widget {
         }
     }
     
+    private func getCompactCountdownText(_ context: ActivityViewContext<SportsTrackerWidgetAttributes>) -> String {
+        guard let startTime = context.state.gameStartTime else { return "Soon" }
+        
+        let timeInterval = startTime.timeIntervalSince(Date())
+        if timeInterval <= 0 { return "Now" }
+        
+        let hours = Int(timeInterval) / 3600
+        let minutes = Int(timeInterval) % 3600 / 60
+        
+        if hours > 0 {
+            return "\(hours)h\(minutes > 0 ? String(minutes) : "")"
+        } else if minutes > 0 {
+            return "\(minutes)m"
+        } else {
+            return "Now"
+        }
+    }
+    
     private func getPeriodDisplay(_ context: ActivityViewContext<SportsTrackerWidgetAttributes>) -> String {
         let period = context.state.currentPeriod
         let sport = context.state.sport
@@ -90,6 +108,49 @@ struct SportsTrackerWidgetLiveActivity: Widget {
         
         if !timeRemaining.isEmpty && timeRemaining != "0:00" {
             return "\(periodName) • \(timeRemaining)"
+        } else {
+            return periodName
+        }
+    }
+    
+    private func getCompactPeriodDisplay(_ context: ActivityViewContext<SportsTrackerWidgetAttributes>) -> String {
+        let period = context.state.currentPeriod
+        let sport = context.state.sport
+        let timeRemaining = context.state.timeRemaining ?? ""
+        
+        if context.state.status == "Halftime" {
+            return "HT"
+        }
+        
+        if context.state.status == "Final" {
+            return "Final"
+        }
+        
+        guard context.state.status == "Live" else {
+            return context.state.status
+        }
+        
+        let periodName: String
+        if sport == "football" {
+            switch period {
+            case 1: periodName = "Q1"
+            case 2: periodName = "Q2"  
+            case 3: periodName = "Q3"
+            case 4: periodName = "Q4"
+            case 5: periodName = "OT"
+            default: periodName = "OT\(period - 4)"
+            }
+        } else { // basketball
+            switch period {
+            case 1: periodName = "H1"
+            case 2: periodName = "H2"
+            case 3: periodName = "OT"
+            default: periodName = "OT\(period - 2)"
+            }
+        }
+        
+        if !timeRemaining.isEmpty && timeRemaining != "0:00" {
+            return timeRemaining
         } else {
             return periodName
         }
@@ -178,18 +239,16 @@ struct SportsTrackerWidgetLiveActivity: Widget {
                     }
                 }
                 DynamicIslandExpandedRegion(.center) {
-                    VStack {
+                    VStack(spacing: 2) {
                         if shouldShowCountdown(context) {
                             Text("Starts in")
-                                .font(.caption2)
+                                .font(.system(size: 10))
                                 .foregroundColor(.secondary)
                             Text(getCountdownText(context))
-                                .font(.headline)
-                                .fontWeight(.semibold)
+                                .font(.system(size: 16, weight: .semibold))
                         } else {
                             Text(getPeriodDisplay(context))
-                                .font(.caption)
-                                .fontWeight(.medium)
+                                .font(.system(size: 13, weight: .medium))
                         }
                     }
                 }
@@ -198,43 +257,58 @@ struct SportsTrackerWidgetLiveActivity: Widget {
                         .font(.caption2)
                 }
             } compactLeading: {
-                VStack {
+                VStack(spacing: 1) {
                     Text(context.attributes.homeTeam)
-                        .font(.caption2)
+                        .font(.system(size: 11, weight: .medium))
+                        .lineLimit(1)
                     if shouldShowScores(context) {
                         Text("\(context.state.homeScore)")
-                            .font(.caption)
-                            .fontWeight(.semibold)
+                            .font(.system(size: 13, weight: .bold))
                     } else if shouldShowCountdown(context) {
                         Text("vs")
-                            .font(.caption2)
+                            .font(.system(size: 9))
                             .foregroundColor(.secondary)
                     }
                 }
             } compactTrailing: {
-                VStack {
-                    Text(context.attributes.awayTeam)
-                        .font(.caption2)
+                VStack(spacing: 1) {
                     if shouldShowScores(context) {
+                        Text(context.attributes.awayTeam)
+                            .font(.system(size: 11, weight: .medium))
+                            .lineLimit(1)
                         Text("\(context.state.awayScore)")
-                            .font(.caption)
-                            .fontWeight(.semibold)
+                            .font(.system(size: 13, weight: .bold))
                     } else if shouldShowCountdown(context) {
-                        Text(getCountdownText(context))
-                            .font(.caption2)
-                            .fontWeight(.semibold)
+                        Text(context.attributes.awayTeam)
+                            .font(.system(size: 11, weight: .medium))
+                            .lineLimit(1)
+                        Text(getCompactCountdownText(context))
+                            .font(.system(size: 10, weight: .semibold))
+                    } else {
+                        Text(context.attributes.awayTeam)
+                            .font(.system(size: 11, weight: .medium))
+                            .lineLimit(1)
+                        Text(getCompactPeriodDisplay(context))
+                            .font(.system(size: 10, weight: .semibold))
                     }
                 }
             } minimal: {
-                if shouldShowScores(context) {
-                    Text("\(context.state.homeScore)-\(context.state.awayScore)")
-                        .font(.caption2)
-                } else if shouldShowCountdown(context) {
-                    Text(getCountdownText(context))
-                        .font(.caption2)
-                } else {
-                    Text(getPeriodDisplay(context))
-                        .font(.caption2)
+                HStack(spacing: 2) {
+                    if shouldShowScores(context) {
+                        Text("\(context.state.homeScore)")
+                            .font(.system(size: 12, weight: .bold))
+                        Text("-")
+                            .font(.system(size: 10))
+                            .foregroundColor(.secondary)
+                        Text("\(context.state.awayScore)")
+                            .font(.system(size: 12, weight: .bold))
+                    } else if shouldShowCountdown(context) {
+                        Text(getCompactCountdownText(context))
+                            .font(.system(size: 11, weight: .semibold))
+                    } else {
+                        Text(getCompactPeriodDisplay(context))
+                            .font(.system(size: 11, weight: .semibold))
+                    }
                 }
             }
             .widgetURL(URL(string: "sportsTracker://game"))
@@ -243,7 +317,7 @@ struct SportsTrackerWidgetLiveActivity: Widget {
     }
 }
 
-#Preview("Live Activity - Live Game", as: .content, using: SportsTrackerWidgetAttributes(gameId: "test", homeTeam: "ISU", awayTeam: "TEX")) {
+#Preview("Live Activity - Different States", as: .content, using: SportsTrackerWidgetAttributes(gameId: "test", homeTeam: "IOWA ST", awayTeam: "TEXAS")) {
     SportsTrackerWidgetLiveActivity()
 } contentStates: {
     SportsTrackerWidgetAttributes.ContentState(
@@ -263,7 +337,7 @@ struct SportsTrackerWidgetLiveActivity: Widget {
         lastUpdated: Date(),
         currentPeriod: 1,
         timeRemaining: nil,
-        gameStartTime: Date().addingTimeInterval(3600),
+        gameStartTime: Date().addingTimeInterval(1800),
         sport: "football"
     )
     SportsTrackerWidgetAttributes.ContentState(
@@ -275,5 +349,15 @@ struct SportsTrackerWidgetLiveActivity: Widget {
         timeRemaining: "12:45",
         gameStartTime: nil,
         sport: "basketball"
+    )
+    SportsTrackerWidgetAttributes.ContentState(
+        homeScore: 24, 
+        awayScore: 31, 
+        status: "Halftime", 
+        lastUpdated: Date(),
+        currentPeriod: 2,
+        timeRemaining: nil,
+        gameStartTime: nil,
+        sport: "football"
     )
 }
