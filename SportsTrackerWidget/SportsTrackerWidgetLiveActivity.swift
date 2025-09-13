@@ -270,6 +270,7 @@ struct SportsTrackerWidgetLiveActivity: Widget {
                             .foregroundColor(.secondary)
                     }
                 }
+                .padding(.leading, 4)
             } compactTrailing: {
                 VStack(spacing: 1) {
                     if shouldShowScores(context) {
@@ -292,6 +293,7 @@ struct SportsTrackerWidgetLiveActivity: Widget {
                             .font(.system(size: 10, weight: .semibold))
                     }
                 }
+                .padding(.trailing, 4)
             } minimal: {
                 HStack(spacing: 2) {
                     if shouldShowScores(context) {
@@ -310,6 +312,7 @@ struct SportsTrackerWidgetLiveActivity: Widget {
                             .font(.system(size: 11, weight: .semibold))
                     }
                 }
+                .padding(.horizontal, 2)
             }
             .widgetURL(URL(string: "sportsTracker://game"))
             .keylineTint(Color.blue)

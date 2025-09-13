@@ -242,7 +242,22 @@ For issues and feature requests:
 
 ## Changelog
 
-### Version 1.0.1 (Current)
+### Version 1.0.2 (Current)
+- **Added**: Comprehensive time display features for Live Activities
+  - **Pre-game countdown timers** instead of zero scores
+  - **Live game period tracking** (Q1-Q4 for football, H1-H2 for basketball) 
+  - **Time remaining display** within periods ("Q2 • 8:32")
+  - **Smart status handling** for halftime and final games
+- **Enhanced**: Dynamic Island layout optimizations
+  - **Compact text formatting** (Q1, H1, HT abbreviations)
+  - **Improved font sizing** (9-16pt system fonts) 
+  - **Reduced spacing** and better content prioritization
+  - **Horizontal layouts** for better space usage in minimal state
+- **Updated**: Live Activity ContentState structure with new fields:
+  - `currentPeriod`, `timeRemaining`, `gameStartTime`, `sport`
+- **Improved**: Real-time countdown calculations and period formatting
+
+### Version 1.0.1
 - **Fixed**: Team selection persistence bug - settings now properly shared between views
 - **Fixed**: Teams list disappearing when navigating back/forth in team selection
 - **Enhanced**: Added comprehensive user feedback for Live Activity operations

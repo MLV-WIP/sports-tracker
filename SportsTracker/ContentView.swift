@@ -57,6 +57,15 @@ struct ContentView: View {
                 }
                 
                 Spacer()
+                
+                // Build info at bottom
+                VStack(spacing: 4) {
+                    Text(getCommitHash())
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                        .accessibilityLabel("Build information: \(getCommitHash())")
+                }
+                .padding(.bottom, 8)
             }
             .padding()
             .navigationTitle("")
@@ -287,6 +296,28 @@ struct ContentView: View {
         .cornerRadius(12)
     }
     #endif
+    
+    /// Get the current build info for display  
+    private func getCommitHash() -> String {
+        // Use current git commit hash (will be populated by build script)
+        let commitHash = getCurrentCommitHash()
+        return "Build \(commitHash)"
+    }
+    
+    /// Get commit hash - will be updated by build script for production
+    private func getCurrentCommitHash() -> String {
+        // This will be replaced by the build script with actual commit hash
+        // For now, return a development placeholder
+        return "dev"
+    }
+    
+    /// Get app version as fallback
+    private func getCurrentAppVersion() -> String {
+        if let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String {
+            return version
+        }
+        return "1.0"
+    }
     
 }
 

@@ -48,30 +48,49 @@ Sports Tracker is an iOS application that provides persistent, real-time sports 
 **Purpose**: Provide persistent game tracking without unlocking device
 
 **Display Logic**:
-- **Pre-Game**: Shows team matchup, game time, countdown timer
-- **Live Game**: Shows current score, time remaining, period/quarter
+- **Pre-Game**: Shows team matchup with countdown timer (no zero scores displayed)
+- **Live Game**: Shows current scores with period and time remaining
+- **Halftime**: Shows scores with "Halftime" status
 - **Post-Game**: Shows final score for exactly 5 minutes
 - **No Game Days**: No activity displayed
 
 **Visual Elements**:
 - Team abbreviations and full names
-- Current scores (large, prominent)
+- **Conditional Content Display**:
+  - **Pre-Game**: Countdown timer ("Starts in 2h 30m") instead of scores
+  - **Live Game**: Current scores with period information ("Q2 • 8:32")
+  - **Final Game**: Final scores with "Final" status
 - Rankings (when available)
-- Game status and time information
+- Sport-specific period formatting (Q1-Q4 for football, H1-H2 for basketball)
 - Team colors for visual identification
 
 ### 4.3 Dynamic Island Integration
 **Purpose**: Provide score updates when device is unlocked
 
 **Three States**:
-1. **Minimal**: Score differential or game status icon
-2. **Compact**: Team abbreviations with scores
-3. **Expanded**: Full team names, scores, rankings, time remaining
+1. **Minimal**: 
+   - **Pre-Game**: Countdown timer ("30m")
+   - **Live Game**: Score format ("14-7") 
+   - **Period Info**: Abbreviated period ("Q2")
+2. **Compact**: 
+   - **Leading**: Team name + score/status
+   - **Trailing**: Opposing team + countdown/period info
+   - **Optimized spacing**: 1pt spacing, size 11-13 fonts
+3. **Expanded**: 
+   - **Full team names** and scores
+   - **Center region**: Period/countdown information
+   - **Bottom region**: Last updated timestamp
+
+**Optimization Features**:
+- **Compact text formatting**: Q1/Q2 instead of "1st"/"2nd", H1/H2 for basketball
+- **Smart font sizing**: 9-16pt system fonts for optimal readability
+- **Content prioritization**: Time remaining over period names when both available
+- **Horizontal layouts**: Better space usage in minimal state
 
 **Interaction Model**:
 - Tap to expand to full view
 - Automatic state transitions based on system behavior
-- Updates reflect Live Activity content
+- Updates reflect Live Activity content with enhanced time displays
 
 ### 4.4 Automatic Lifecycle Management
 **Purpose**: Manage when activities appear and disappear without user intervention
@@ -141,13 +160,18 @@ Sports Tracker is an iOS application that provides persistent, real-time sports 
 - **FR-008**: Dynamic Island integration required
 - **FR-009**: Team rankings displayed when available
 - **FR-010**: Real-time score updates during live games
-- **FR-011**: Countdown timers for upcoming games
+- **FR-011**: Countdown timers for upcoming games (no zero scores displayed)
+- **FR-012**: Period and time remaining display for live games
+- **FR-013**: Sport-specific period formatting (quarters vs halves)
+- **FR-014**: Compact text formatting for Dynamic Island space constraints
 
 ### 6.3 Data Requirements
-- **FR-012**: ESPN API integration for live data
-- **FR-013**: Team colors and branding support
-- **FR-014**: Game status tracking (scheduled, live, final)
-- **FR-015**: Multi-period game support (quarters, halves)
+- **FR-015**: ESPN API integration for live data
+- **FR-016**: Team colors and branding support
+- **FR-017**: Game status tracking (scheduled, live, final)
+- **FR-018**: Multi-period game support (quarters, halves)
+- **FR-019**: Current period and time remaining data from ESPN API
+- **FR-020**: Game start time tracking for countdown calculations
 
 ## 7. Non-Functional Requirements
 

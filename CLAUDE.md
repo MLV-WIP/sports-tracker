@@ -85,6 +85,18 @@ Sports Tracker is an iOS app that displays live sports scores and game informati
 - **User Experience**: Added comprehensive loading states, error handling, and user feedback for Live Activity operations
 - **Visual Feedback**: Implemented distinct UI states (loading, error, success) with appropriate colors and messaging
 
+### 🕐 Time Display Features (Latest)
+- **Pre-Game Countdown**: Live Activities now show countdown timers ("Starts in 2h 30m") instead of zero scores for upcoming games
+- **Period Tracking**: Live games display current period and time remaining ("Q2 • 8:32")
+- **Sport-Aware Formatting**: Football shows quarters (Q1-Q4), basketball shows halves (H1-H2), with overtime handling
+- **Conditional Logic**: Smart display switching between countdown, live scores, and final results
+
+### 📱 Dynamic Island Optimizations (Latest)
+- **Compact Text Formatting**: Abbreviated periods (Q1, H2, HT) for space constraints
+- **Smart Font Sizing**: 9-16pt system fonts with explicit sizing for consistent rendering
+- **Layout Improvements**: 1pt spacing, horizontal layouts in minimal state, content prioritization
+- **Enhanced UX**: Time remaining prioritized over period names when both available
+
 ### 🎨 User Experience Improvements
 - **Loading States**: Added progress indicators when checking for games
 - **Error Messages**: Clear, actionable error messages when no games found or API issues occur
@@ -95,6 +107,8 @@ Sports Tracker is an iOS app that displays live sports scores and game informati
 - **GameManager State Management**: Added `isLoading` and `lastError` @Published properties for UI binding
 - **Comprehensive Error Handling**: GameManager now properly sets user-facing error messages
 - **Shared State Management**: Fixed singleton pattern usage across all UserSettings instances
+- **Enhanced ContentState**: Added `currentPeriod`, `timeRemaining`, `gameStartTime`, `sport` fields for time displays
+- **Widget Architecture**: Aligned SportsTrackerWidgetAttributes between main app and widget extension
 
 ### 📱 App Icon Setup
 - **Icon Generation Script**: Created automated script (`generate_app_icons.sh`) to convert SVG to all required PNG sizes
@@ -104,6 +118,7 @@ Sports Tracker is an iOS app that displays live sports scores and game informati
 - **Project File Recovery**: Completely regenerated corrupted project.pbxproj with clean structure
 - **Missing Dependencies**: Fixed Logger and SportsTrackerError references
 - **Live Activity Integration**: Updated GameLiveActivityAttributes and ContentState structure for proper ActivityKit usage
+- **Type Alignment**: Main app and widget extension now use matching `SportsTrackerWidgetAttributes`
 
 ## Key Implementation Notes
 

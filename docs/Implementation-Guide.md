@@ -141,29 +141,81 @@ enum Sport: String, CaseIterable, Codable {
 
 ### 3.3 Live Activities Implementation
 
-**ActivityKit Integration** (`LiveActivity/LiveActivityAttributes.swift`)
+**ActivityKit Integration** (`Services/GameManager.swift` and `SportsTrackerWidget/SportsTrackerWidgetLiveActivity.swift`)
 ```swift
-struct GameLiveActivityAttributes: ActivityAttributes {
+struct SportsTrackerWidgetAttributes: ActivityAttributes {
     public struct ContentState: Codable, Hashable {
-        var game: Game
+        var homeScore: Int
+        var awayScore: Int
+        var status: String
         var lastUpdated: Date
+        var currentPeriod: Int
+        var timeRemaining: String?
+        var gameStartTime: Date?  // For countdown calculations
+        var sport: String         // For period formatting
     }
     
-    // Immutable attributes
+    // Immutable attributes  
     var gameId: String
-    var homeTeamId: String
-    var awayTeamId: String
-    var sport: Sport
-    var scheduledDate: Date
+    var homeTeam: String
+    var awayTeam: String
 }
 ```
 
-**Widget Configuration** (`LiveActivity/LiveActivityWidget.swift`)
-- **Lock Screen Layout**: Horizontal team comparison with scores
+**Widget Configuration** (`SportsTrackerWidget/SportsTrackerWidgetLiveActivity.swift`)
+- **Lock Screen Layout**: 
+  - **Conditional display logic**: Scores vs countdown based on game status
+  - **Pre-game**: Countdown timer without zero scores
+  - **Live game**: Scores with period and time information
 - **Dynamic Island States**:
-  - **Minimal**: Score differential or status icon
-  - **Compact**: Team abbreviations + scores
-  - **Expanded**: Full game information with time remaining
+  - **Minimal**: Horizontal score layout ("14-7") or countdown ("30m") 
+  - **Compact**: Optimized with 1pt spacing, 11-13pt fonts, abbreviated periods
+  - **Expanded**: Full game information with enhanced period displays
+- **Smart Text Formatting**:
+  - **Football**: Q1, Q2, Q3, Q4, OT
+  - **Basketball**: H1, H2, OT
+  - **Halftime**: "HT" abbreviation
+  - **Time prioritization**: Shows time remaining over period name when available
+
+### 3.4 Time Display Implementation
+
+**Helper Functions** (`SportsTrackerWidgetLiveActivity.swift`):
+```swift
+// Determines whether to show countdown vs scores
+private func shouldShowCountdown(_ context: ActivityViewContext<SportsTrackerWidgetAttributes>) -> Bool {
+    return context.state.status == "Scheduled" && context.state.gameStartTime != nil
+}
+
+// Compact countdown formatting for Dynamic Island
+private func getCompactCountdownText(_ context: ActivityViewContext<SportsTrackerWidgetAttributes>) -> String {
+    // Returns formats like "1h30", "30m", "Now"
+}
+
+// Sport-aware period formatting  
+private func getCompactPeriodDisplay(_ context: ActivityViewContext<SportsTrackerWidgetAttributes>) -> String {
+    // Returns "Q2", "H1", "HT", or time remaining based on context
+}
+```
+
+**Content State Population** (`GameManager.swift`):
+```swift
+let contentState = SportsTrackerWidgetAttributes.ContentState(
+    homeScore: game.homeScore,
+    awayScore: game.awayScore,
+    status: game.status.displayName,
+    lastUpdated: Date(),
+    currentPeriod: game.currentPeriod,           // From ESPN API
+    timeRemaining: game.timeRemaining,           // From ESPN API
+    gameStartTime: game.status == .scheduled ? game.scheduledDate : nil,
+    sport: game.sport.rawValue                   // For period formatting
+)
+```
+
+**Font and Spacing Optimizations**:
+- System fonts with explicit sizes (9-16pt) for predictable rendering
+- Reduced spacing (`spacing: 1`) in compact VStacks
+- `.lineLimit(1)` on team names to prevent overflow
+- Weight hierarchy: `.bold` for scores, `.medium` for teams, `.semibold` for times
 
 ## 4. Build Configuration
 

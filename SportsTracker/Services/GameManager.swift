@@ -160,7 +160,7 @@ class GameManager: ObservableObject {
             homeScore: game.homeScore,
             awayScore: game.awayScore,
             status: game.status.displayName,
-            lastUpdated: Date(),
+            lastUpdated: Date(), // Always use current time to trigger widget refresh
             currentPeriod: game.currentPeriod,
             timeRemaining: game.timeRemaining,
             gameStartTime: game.status == .scheduled ? game.scheduledDate : nil,
@@ -169,6 +169,8 @@ class GameManager: ObservableObject {
         
         await activity.update(.init(state: contentState, staleDate: nil))
         currentGame = game
+        
+        Logger.info("🔄 Updated Live Activity - Status: \(game.status), Start: \(game.status == .scheduled ? game.scheduledDate.description : "N/A")", category: .gameManager)
         
         // If game just finished, start dismissal timer
         if game.status == .final && dismissalTimer == nil {
@@ -231,9 +233,21 @@ class GameManager: ObservableObject {
             
             if let updatedGame = games.first(where: { $0.id == currentGame.id }) {
                 await updateLiveActivity(with: updatedGame)
+            } else {
+                // Game not found in API response, but still update Live Activity
+                // to trigger countdown recalculation for scheduled games
+                if currentGame.status == .scheduled {
+                    await updateLiveActivity(with: currentGame)
+                }
             }
         } catch {
             print("Error updating game: \(error)")
+            
+            // Even if API call fails, update Live Activity for scheduled games
+            // to ensure countdown timers keep updating
+            if currentGame.status == .scheduled {
+                await updateLiveActivity(with: currentGame)
+            }
         }
     }
     
