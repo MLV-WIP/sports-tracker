@@ -15,10 +15,19 @@ struct SportsTrackerWidgetAttributes: ActivityAttributes {
         var sport: String
     }
 
+    public struct TeamInfo: Codable, Hashable {
+        var id: String
+        var name: String
+        var abbreviation: String
+        var primaryColor: String
+        var secondaryColor: String
+        var logoURL: String?
+    }
+
     // Fixed non-changing properties about your activity go here!
     var gameId: String
-    var homeTeam: String
-    var awayTeam: String
+    var homeTeam: TeamInfo
+    var awayTeam: TeamInfo
 }
 
 struct SportsTrackerWidgetLiveActivity: Widget {
@@ -159,82 +168,157 @@ struct SportsTrackerWidgetLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: SportsTrackerWidgetAttributes.self) { context in
             // Lock screen/banner UI goes here
+            let homeColor = Color(hex: context.attributes.homeTeam.primaryColor) ?? .blue
+            let awayColor = Color(hex: context.attributes.awayTeam.primaryColor) ?? .red
+
             VStack {
-                HStack {
-                    VStack {
-                        Text(context.attributes.homeTeam)
-                            .font(.headline)
-                        if shouldShowScores(context) {
-                            Text("\(context.state.homeScore)")
-                                .font(.title)
-                                .fontWeight(.bold)
-                        } else if shouldShowCountdown(context) {
-                            Text("vs")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
+                HStack(spacing: 20) {
+                    // Left team section
+                    VStack(spacing: 6) {
+                        // Team logo
+                        CachedAsyncImage(
+                            teamId: context.attributes.homeTeam.id,
+                            size: 32
+                        )
+
+                        // Team name
+                        Text(context.attributes.homeTeam.abbreviation)
+                            .font(.caption)
+                            .fontWeight(.semibold)
+                            .foregroundColor(.white)
                     }
-                    
+
                     Spacer()
-                    
-                    VStack {
+
+                    // Center content (countdown or period info)
+                    VStack(spacing: 4) {
                         if shouldShowCountdown(context) {
+                            Text("VS")
+                                .font(.system(size: 9))
+                                .fontWeight(.ultraLight)
+                                .foregroundColor(.white.opacity(0.5))
                             Text("Starts in")
                                 .font(.caption2)
-                                .foregroundColor(.secondary)
+                                .foregroundColor(.white.opacity(0.8))
                             Text(getCountdownText(context))
                                 .font(.headline)
                                 .fontWeight(.semibold)
+                                .foregroundColor(.white)
                         } else {
                             Text(getPeriodDisplay(context))
                                 .font(.caption)
                                 .fontWeight(.medium)
+                                .foregroundColor(.white)
                         }
                     }
-                    
+
                     Spacer()
-                    
-                    VStack {
-                        Text(context.attributes.awayTeam)
-                            .font(.headline)
-                        if shouldShowScores(context) {
-                            Text("\(context.state.awayScore)")
-                                .font(.title)
-                                .fontWeight(.bold)
-                        }
+
+                    // Right team section
+                    VStack(spacing: 6) {
+                        // Team logo
+                        CachedAsyncImage(
+                            teamId: context.attributes.awayTeam.id,
+                            size: 32
+                        )
+
+                        // Team name
+                        Text(context.attributes.awayTeam.abbreviation)
+                            .font(.caption)
+                            .fontWeight(.semibold)
+                            .foregroundColor(.white)
                     }
+                }
+
+                // Scores row (if showing scores)
+                if shouldShowScores(context) {
+                    HStack {
+                        Text("\(context.state.homeScore)")
+                            .font(.title)
+                            .fontWeight(.bold)
+                            .foregroundColor(homeColor)
+
+                        Spacer()
+
+                        Text("\(context.state.awayScore)")
+                            .font(.title)
+                            .fontWeight(.bold)
+                            .foregroundColor(awayColor)
+                    }
+                    .padding(.top, 8)
                 }
             }
             .padding()
-            .activityBackgroundTint(Color.blue)
+            .background(
+                // Team color gradient: HomeColor -> Black -> AwayColor
+                LinearGradient(
+                    gradient: Gradient(stops: [
+                        .init(color: homeColor, location: 0.0),
+                        .init(color: .black, location: 0.5),
+                        .init(color: awayColor, location: 1.0)
+                    ]),
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+                .opacity(0.8)
+            )
             .activitySystemActionForegroundColor(Color.white)
 
         } dynamicIsland: { context in
             DynamicIsland {
                 // Expanded UI goes here
                 DynamicIslandExpandedRegion(.leading) {
-                    VStack {
-                        Text(context.attributes.homeTeam)
-                            .font(.caption)
+                    HStack(spacing: 8) {
+                        VStack(spacing: 4) {
+                            // Team logo
+                            CachedAsyncImage(
+                                teamId: context.attributes.homeTeam.id,
+                                size: 24
+                            )
+
+                            // Team name
+                            Text(context.attributes.homeTeam.abbreviation)
+                                .font(.caption2)
+                                .fontWeight(.medium)
+                        }
+
+                        // VS text positioned to the right of home team
+                        if shouldShowCountdown(context) {
+                            Text("VS")
+                                .font(.system(size: 9, weight: .light))
+                                .foregroundColor(.secondary.opacity(0.8))
+                        }
+
+                        // Score (if applicable)
                         if shouldShowScores(context) {
                             Text("\(context.state.homeScore)")
                                 .font(.title2)
                                 .fontWeight(.bold)
-                        } else if shouldShowCountdown(context) {
-                            Text("vs")
-                                .font(.caption2)
-                                .foregroundColor(.secondary)
+                                .foregroundColor(Color(hex: context.attributes.homeTeam.primaryColor) ?? .blue)
                         }
                     }
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    VStack {
-                        Text(context.attributes.awayTeam)
-                            .font(.caption)
+                    HStack(spacing: 8) {
+                        // Score (if applicable)
                         if shouldShowScores(context) {
                             Text("\(context.state.awayScore)")
                                 .font(.title2)
                                 .fontWeight(.bold)
+                                .foregroundColor(Color(hex: context.attributes.awayTeam.primaryColor) ?? .red)
+                        }
+
+                        VStack(spacing: 4) {
+                            // Team logo
+                            CachedAsyncImage(
+                                teamId: context.attributes.awayTeam.id,
+                                size: 24
+                            )
+
+                            // Team name
+                            Text(context.attributes.awayTeam.abbreviation)
+                                .font(.caption2)
+                                .fontWeight(.medium)
                         }
                     }
                 }
@@ -258,12 +342,16 @@ struct SportsTrackerWidgetLiveActivity: Widget {
                 }
             } compactLeading: {
                 VStack(spacing: 1) {
-                    Text(context.attributes.homeTeam)
-                        .font(.system(size: 11, weight: .medium))
-                        .lineLimit(1)
+                    // Mini team logo (omit if not available)
+                    CachedAsyncImage(
+                        teamId: context.attributes.homeTeam.id,
+                        size: 16
+                    )
+
                     if shouldShowScores(context) {
                         Text("\(context.state.homeScore)")
                             .font(.system(size: 13, weight: .bold))
+                            .foregroundColor(Color(hex: context.attributes.homeTeam.primaryColor) ?? .blue)
                     } else if shouldShowCountdown(context) {
                         Text("vs")
                             .font(.system(size: 9))
@@ -273,22 +361,20 @@ struct SportsTrackerWidgetLiveActivity: Widget {
                 .padding(.leading, 4)
             } compactTrailing: {
                 VStack(spacing: 1) {
+                    // Mini team logo (omit if not available)
+                    CachedAsyncImage(
+                        teamId: context.attributes.awayTeam.id,
+                        size: 16
+                    )
+
                     if shouldShowScores(context) {
-                        Text(context.attributes.awayTeam)
-                            .font(.system(size: 11, weight: .medium))
-                            .lineLimit(1)
                         Text("\(context.state.awayScore)")
                             .font(.system(size: 13, weight: .bold))
+                            .foregroundColor(Color(hex: context.attributes.awayTeam.primaryColor) ?? .red)
                     } else if shouldShowCountdown(context) {
-                        Text(context.attributes.awayTeam)
-                            .font(.system(size: 11, weight: .medium))
-                            .lineLimit(1)
                         Text(getCompactCountdownText(context))
                             .font(.system(size: 10, weight: .semibold))
                     } else {
-                        Text(context.attributes.awayTeam)
-                            .font(.system(size: 11, weight: .medium))
-                            .lineLimit(1)
                         Text(getCompactPeriodDisplay(context))
                             .font(.system(size: 10, weight: .semibold))
                     }
@@ -320,7 +406,25 @@ struct SportsTrackerWidgetLiveActivity: Widget {
     }
 }
 
-#Preview("Live Activity - Different States", as: .content, using: SportsTrackerWidgetAttributes(gameId: "test", homeTeam: "IOWA ST", awayTeam: "TEXAS")) {
+#Preview("Live Activity - Different States", as: .content, using: SportsTrackerWidgetAttributes(
+    gameId: "test",
+    homeTeam: SportsTrackerWidgetAttributes.TeamInfo(
+        id: "iowa-state",
+        name: "Iowa State Cyclones",
+        abbreviation: "ISU",
+        primaryColor: "CC0000",
+        secondaryColor: "FFCC00",
+        logoURL: nil
+    ),
+    awayTeam: SportsTrackerWidgetAttributes.TeamInfo(
+        id: "texas",
+        name: "Texas Longhorns",
+        abbreviation: "TEX",
+        primaryColor: "BF5700",
+        secondaryColor: "FFFFFF",
+        logoURL: nil
+    )
+)) {
     SportsTrackerWidgetLiveActivity()
 } contentStates: {
     SportsTrackerWidgetAttributes.ContentState(

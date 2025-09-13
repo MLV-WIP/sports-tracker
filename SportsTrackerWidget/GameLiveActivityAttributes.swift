@@ -26,18 +26,20 @@ extension GameLiveActivityAttributes {
             division: nil,
             primaryColor: "003087",
             secondaryColor: "FFFFFF",
+            logoURL: nil,
             ranking: 5
         )
         
         let awayTeam = Team(
             id: "unc",
-            name: "North Carolina Tar Heels", 
+            name: "North Carolina Tar Heels",
             abbreviation: "UNC",
             sport: .basketball,
             conference: "ACC",
             division: nil,
             primaryColor: "7BAFD4",
             secondaryColor: "FFFFFF",
+            logoURL: nil,
             ranking: 8
         )
         
@@ -54,12 +56,13 @@ extension GameLiveActivityAttributes {
         let homeTeam = Team(
             id: "duke",
             name: "Duke Blue Devils",
-            abbreviation: "DUKE", 
+            abbreviation: "DUKE",
             sport: .basketball,
             conference: "ACC",
             division: nil,
             primaryColor: "003087",
             secondaryColor: "FFFFFF",
+            logoURL: nil,
             ranking: 5
         )
         
@@ -68,10 +71,11 @@ extension GameLiveActivityAttributes {
             name: "North Carolina Tar Heels",
             abbreviation: "UNC",
             sport: .basketball,
-            conference: "ACC", 
+            conference: "ACC",
             division: nil,
             primaryColor: "7BAFD4",
             secondaryColor: "FFFFFF",
+            logoURL: nil,
             ranking: 8
         )
         

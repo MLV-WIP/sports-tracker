@@ -43,10 +43,13 @@ class ESPNService: ObservableObject {
         Logger.info("Looking for games with team abbreviation: \(teamAbbreviation)", category: .espnAPI)
         
         let endpoint = sportEndpoint(for: sport)
-        guard let url = URL(string: "\(baseURL)/\(endpoint)/scoreboard") else {
+        // Try enhanced URL with groups parameter to get detailed team info including logos
+        guard let url = URL(string: "\(baseURL)/\(endpoint)/scoreboard?groups=80") else {
             Logger.error("Invalid URL for endpoint: \(endpoint)", category: .espnAPI)
             throw SportsTrackerError.espnAPIError("Invalid URL")
         }
+
+        print("🌐 Enhanced ESPN API URL: \(url)")
         
         do {
             let (data, response) = try await session.data(from: url)
@@ -65,6 +68,19 @@ class ESPNService: ObservableObject {
             
             let decoder = JSONDecoder()
             let scoreboardResponse = try decoder.decode(ESPNScoreboardResponse.self, from: data)
+
+            // Debug: Log a sample team structure to understand the JSON format
+            if let firstEvent = scoreboardResponse.events.first,
+               let firstCompetitor = firstEvent.competitions.first?.competitors.first {
+                print("🔍 Sample team JSON structure:")
+                print("🔍 Team ID: \(firstCompetitor.team.id)")
+                print("🔍 Team Name: \(firstCompetitor.team.displayName)")
+                if let teamData = try? JSONEncoder().encode(firstCompetitor.team) {
+                    if let jsonString = String(data: teamData, encoding: .utf8) {
+                        print("🔍 Full Team JSON: \(jsonString)")
+                    }
+                }
+            }
             
             // Define "today" as 12:00 AM to 11:59:59 PM in user's local timezone
             let calendar = Calendar.current
@@ -308,7 +324,33 @@ class ESPNService: ObservableObject {
     }
     
     private func convertToTeam(from espnTeam: ESPNTeam, sport: Sport) -> Team {
-        Team(
+        // Extract logo URL - prefer smaller logos for better performance
+        print("🔍 Processing team: \(espnTeam.displayName) (\(espnTeam.abbreviation))")
+        print("🔍 Available logos: \(espnTeam.logos?.count ?? 0)")
+
+        if let logos = espnTeam.logos {
+            for (index, logo) in logos.enumerated() {
+                print("🔍 Logo \(index): \(logo.href) (size: \(logo.width ?? 0)x\(logo.height ?? 0))")
+            }
+        } else {
+            print("🔍 No logos array found for team \(espnTeam.abbreviation)")
+        }
+
+        let logoURL = espnTeam.logos?.first(where: { logo in
+            // Prefer logos around 64-128px for optimal performance
+            if let width = logo.width {
+                return width >= 64 && width <= 128
+            }
+            return true
+        })?.href ?? espnTeam.logos?.first?.href
+
+        if let logoURL = logoURL {
+            print("✅ Selected logo URL for \(espnTeam.abbreviation): \(logoURL)")
+        } else {
+            print("❌ No logo URL available for team \(espnTeam.abbreviation)")
+        }
+
+        return Team(
             id: espnTeam.id,
             name: espnTeam.displayName,
             abbreviation: espnTeam.abbreviation,
@@ -317,6 +359,7 @@ class ESPNService: ObservableObject {
             division: nil,
             primaryColor: espnTeam.color ?? "000000",
             secondaryColor: espnTeam.alternateColor ?? "FFFFFF",
+            logoURL: logoURL,
             ranking: nil // Set separately from rankings API
         )
     }
@@ -370,6 +413,13 @@ struct ESPNTeam: Codable {
     let abbreviation: String
     let color: String?
     let alternateColor: String?
+    let logos: [ESPNLogo]?
+}
+
+struct ESPNLogo: Codable {
+    let href: String
+    let width: Int?
+    let height: Int?
 }
 
 struct ESPNStatus: Codable {
@@ -481,19 +531,21 @@ extension ESPNService {
                 displayName: homeTeam.name,
                 abbreviation: homeTeam.abbreviation,
                 color: homeTeam.primaryColor,
-                alternateColor: homeTeam.secondaryColor
+                alternateColor: homeTeam.secondaryColor,
+                logos: nil
             ),
             score: homeScore,
             homeAway: "home"
         )
-        
+
         let awayCompetitor = ESPNCompetitor(
             team: ESPNTeam(
                 id: awayTeam.id,
                 displayName: awayTeam.name,
                 abbreviation: awayTeam.abbreviation,
                 color: awayTeam.primaryColor,
-                alternateColor: awayTeam.secondaryColor
+                alternateColor: awayTeam.secondaryColor,
+                logos: nil
             ),
             score: awayScore,
             homeAway: "away"
@@ -550,6 +602,7 @@ extension ESPNService {
             division: nil,
             primaryColor: opponent.color,
             secondaryColor: "FFFFFF",
+            logoURL: nil, // Mock teams don't have logos
             ranking: nil
         )
     }

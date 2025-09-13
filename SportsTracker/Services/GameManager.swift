@@ -15,10 +15,19 @@ struct SportsTrackerWidgetAttributes: ActivityAttributes {
         var gameStartTime: Date?
         var sport: String
     }
-    
+
+    public struct TeamInfo: Codable, Hashable {
+        var id: String
+        var name: String
+        var abbreviation: String
+        var primaryColor: String
+        var secondaryColor: String
+        var logoURL: String?
+    }
+
     var gameId: String
-    var homeTeam: String
-    var awayTeam: String
+    var homeTeam: TeamInfo
+    var awayTeam: TeamInfo
 }
 
 @MainActor
@@ -117,11 +126,41 @@ class GameManager: ObservableObject {
         
         // End any existing activity first
         await endLiveActivity()
-        
+
+        // TODO: Preload team logos for better performance
+        // await LogoCacheService.shared.preloadLogos(for: game.homeTeam, awayTeam: game.awayTeam)
+
+        // TODO: Clean up old logos, keeping only current teams
+        // let currentTeamIds = Set([game.homeTeam.id, game.awayTeam.id])
+        // LogoCacheService.shared.clearOldLogos(keepingTeamIds: currentTeamIds)
+
+        // Debug team information being passed to Live Activity
+        print("🏈 Creating Live Activity with teams:")
+        print("🏠 Home: \(game.homeTeam.name) (\(game.homeTeam.abbreviation))")
+        print("🏠 Home Logo URL: \(game.homeTeam.logoURL ?? "nil")")
+        print("🏠 Home Colors: \(game.homeTeam.primaryColor) / \(game.homeTeam.secondaryColor)")
+        print("✈️ Away: \(game.awayTeam.name) (\(game.awayTeam.abbreviation))")
+        print("✈️ Away Logo URL: \(game.awayTeam.logoURL ?? "nil")")
+        print("✈️ Away Colors: \(game.awayTeam.primaryColor) / \(game.awayTeam.secondaryColor)")
+
         let attributes = SportsTrackerWidgetAttributes(
             gameId: game.id,
-            homeTeam: game.homeTeam.abbreviation,
-            awayTeam: game.awayTeam.abbreviation
+            homeTeam: SportsTrackerWidgetAttributes.TeamInfo(
+                id: game.homeTeam.id,
+                name: game.homeTeam.name,
+                abbreviation: game.homeTeam.abbreviation,
+                primaryColor: game.homeTeam.primaryColor,
+                secondaryColor: game.homeTeam.secondaryColor,
+                logoURL: game.homeTeam.logoURL
+            ),
+            awayTeam: SportsTrackerWidgetAttributes.TeamInfo(
+                id: game.awayTeam.id,
+                name: game.awayTeam.name,
+                abbreviation: game.awayTeam.abbreviation,
+                primaryColor: game.awayTeam.primaryColor,
+                secondaryColor: game.awayTeam.secondaryColor,
+                logoURL: game.awayTeam.logoURL
+            )
         )
         
         let contentState = SportsTrackerWidgetAttributes.ContentState(

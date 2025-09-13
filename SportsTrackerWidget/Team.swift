@@ -10,6 +10,7 @@ struct Team: Codable, Identifiable, Hashable {
     let division: String?
     let primaryColor: String
     let secondaryColor: String
+    let logoURL: String?
     var ranking: Int?
     
     var primaryUIColor: Color {
